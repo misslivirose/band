@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Room 2014 · The Alter Ego Band Class</title>
+<style>
+  :root{--bg:#0b0820;--panel:#14103a;--ink:#e8e6ff;--dim:#b9b4e6;--gold:#ffd23f;--accent:#39e0ff;--pink:#ff3fa4}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 ui-monospace,Menlo,Consolas,monospace}
+  #room-bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;image-rendering:pixelated}
+  /* the header is the classroom chalkboard */
+  header{position:relative;max-width:780px;margin:22px auto 26px;text-align:center;padding:16px 18px 14px;
+         background:#1f4a3a;background-image:radial-gradient(#ffffff0a 1px,transparent 1px);background-size:6px 6px;
+         border:10px solid #8a5a34;box-shadow:0 0 0 4px #1a1030,inset 0 0 0 4px #173a2d,8px 8px 0 4px #0008}
+  header::after{content:"";position:absolute;left:8%;right:8%;bottom:-20px;height:8px;background:#6b4426;
+         box-shadow:0 0 0 3px #1a1030;
+         background-image:linear-gradient(90deg,transparent 12%,#f4f4ea 12% 17%,transparent 17% 60%,#ffd23f 60% 64%,transparent 64% 80%,#ff9ec8 80% 84%,transparent 84%)}
+  header .k{color:var(--gold);letter-spacing:.25em;font-size:12px}
+  header h1{margin:4px 0 0;font-size:28px;color:#f4f4ea;text-shadow:3px 3px 0 #0f2a20}
+  header p{color:#cfe3d6;margin:6px 0 0;font-size:13px}
+  .tabs{display:flex;justify-content:center;gap:10px;margin:12px 0 0}
+  .tabs a{color:#f4f4ea;text-decoration:none;padding:5px 14px;border:2px dashed #cfe3d688;font-size:13px}
+  .tabs a[aria-current=page]{color:#1a1030;background:var(--gold);border:2px solid var(--gold)}
+  .tabs a:focus-visible,.fig:focus-visible,.desk:focus-visible{outline:2px dashed var(--gold);outline-offset:3px}
+  [hidden]{display:none!important}
+  @keyframes bob{50%{transform:translateY(-5px)}}
+
+  /* ── orchestra ── */
+  #orchestra{max-width:1120px;margin:0 auto 40px;padding:0 12px}
+  .stage{position:relative;width:100%;aspect-ratio:16/10;margin-top:8px;image-rendering:pixelated;background-size:100% 100%;}
+  .fig{position:absolute;transform:translate(-50%,-100%);background:none;border:0;padding:0;cursor:pointer;
+       display:flex;flex-direction:column;align-items:center;color:var(--dim);font:inherit;font-size:clamp(8px,1vw,11px)}
+  .fig canvas{image-rendering:pixelated;width:clamp(36px,6.2vw,68px);height:auto;transition:transform .15s}
+  .fig.small canvas{width:clamp(28px,4.8vw,52px)}
+  .fig.podium canvas{width:clamp(44px,7.4vw,82px)}
+  .fig:hover canvas,.fig:focus-visible canvas{transform:translateY(-6px) scale(1.08)}
+  .fig .plate{margin-top:2px;padding:0 5px;background:#1a1030e6;color:#e8e6ff;border-bottom:2px solid var(--c);white-space:nowrap}
+  .fig.podium::after{content:"";display:block;width:140%;height:10px;background:#3a2a5a;margin-top:2px}
+  .tip{position:absolute;z-index:5;width:min(300px,80vw);pointer-events:none;background:#14103af2;
+       border:3px solid var(--c,var(--accent));box-shadow:5px 5px 0 var(--pink);padding:10px 12px;font-size:12.5px;line-height:1.45}
+  .tip .s{color:var(--gold);letter-spacing:.12em;font-size:10.5px}
+  .tip h3{margin:2px 0 0;font-size:16px;color:#fff}
+  .tip .t{color:var(--c,var(--accent))}
+  .tip .m{color:var(--dim);margin:4px 0}
+  .tip ul{margin:6px 0 0;padding-left:16px} .tip li{margin-bottom:3px}
+  .tip .go{margin-top:6px;color:var(--gold)}
+  .legend{text-align:center;color:var(--ink);font-size:12px;margin:10px auto 0;background:#1a1030cc;width:max-content;max-width:100%;padding:2px 10px}
+  .roll{background:#1a1030dd;padding:12px 14px;border:3px solid #3a2a5a;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 18px;margin:18px auto 0;font-size:12.5px}
+  .roll a{color:var(--ink);text-decoration:none;border-left:3px solid var(--c);padding-left:8px}
+  .roll a:hover{color:#fff} .roll span{color:var(--dim)}
+
+  /* ── character pages ── */
+  #people{max-width:1000px;margin:0 auto;padding:0 16px}
+  .room{display:flex;justify-content:center;gap:4px;padding:10px 6px 6px;flex-wrap:wrap;background:#1a1030cc;border:3px solid #3a2a5a}
+  .desk{background:none;border:0;cursor:pointer;color:var(--dim);font:inherit;font-size:10px;
+        display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 5px;border-bottom:5px solid #3a2a5a}
+  .desk canvas{image-rendering:pixelated;width:36px;height:auto}
+  .desk[aria-pressed=true]{color:#fff;border-bottom-color:var(--accent)}
+  .desk[aria-pressed=true] canvas{animation:bob 1.2s steps(2) infinite}
+  .card{border:4px solid var(--accent);background:#14103add;box-shadow:8px 8px 0 var(--pink);padding:26px;margin:10px 0 60px}
+  .back{color:var(--gold);text-decoration:none;font-size:13px}
+  .top{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;margin-top:10px}
+  #big{image-rendering:pixelated;animation:bob 1.2s steps(2) infinite}
+  .seat{color:var(--gold);letter-spacing:.15em;font-size:12px}
+  h2{margin:2px 0;font-size:28px;color:#fff;text-shadow:3px 3px 0 var(--pink)}
+  .sub{color:var(--accent);margin-bottom:10px}
+  .scene{margin-top:10px;font-size:12px;color:var(--dim)} .scene b{color:var(--accent)}
+  dl{margin:0;display:grid;grid-template-columns:130px 1fr;gap:2px 10px;font-size:13px}
+  dt{color:var(--dim)} dd{margin:0}
+  .moods{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:2px 16px;margin-top:12px;font-size:13px}
+  .moods .p{color:var(--accent);letter-spacing:2px}
+  .story{margin-top:22px;columns:2 340px;column-gap:32px}
+  .story section{break-inside:avoid-column}
+  .story h3,.reveal h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:16px 0 4px}
+  .story p{margin:0 0 10px}
+  b{color:#fff} i{color:#ffd9f0}
+  .reveal-btn{margin-top:18px;width:100%;padding:12px;font:inherit;font-weight:bold;cursor:pointer;color:var(--bg);
+              background:var(--gold);border:0;box-shadow:4px 4px 0 var(--pink)}
+  .reveal-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--pink)}
+  .reveal{display:grid;grid-template-columns:1.6fr 1fr;gap:22px;overflow:hidden;max-height:0;opacity:0;
+          transition:max-height .5s steps(8),opacity .3s}
+  .reveal.open{max-height:1600px;opacity:1;margin-top:18px}
+  .reveal ul{margin:0;padding-left:18px} .reveal li{margin-bottom:6px;font-size:13.5px}
+  .note{background:#fff6b8;color:#2a2340;padding:16px 16px 20px;transform:rotate(1.2deg);box-shadow:4px 4px 0 #0006;
+        font:16px/1.5 "Comic Sans MS","Chalkboard SE","Bradley Hand",cursive;align-self:start}
+  .note h3{color:#7a3a8a!important;margin-top:0!important}
+  .note .empty{opacity:.55;font-size:14px}
+  .note b{color:#2a2340} .note i{color:#7a3a8a}
+  .pager{display:flex;justify-content:space-between;margin-top:20px;font-size:13px}
+  .pager a{color:var(--gold);text-decoration:none}
+  @media (max-width:720px){.top{grid-template-columns:1fr;justify-items:center}.reveal{grid-template-columns:1fr}
+    .stage{aspect-ratio:4/5}.fig .plate{display:none}}
+  @media (prefers-reduced-motion:reduce){#big,.desk[aria-pressed=true] canvas{animation:none}}
+</style></head><body>
+<canvas id="room-bg" aria-hidden="true"></canvas>
+<header>
+  <div class="k">♪ ROOM 2014 ♪</div>
+  <h1>The Alter Ego Band Class</h1>
+  <p>Sixteen students (and two very small ones). Every one of them is me — just a different year of me.</p>
+  <nav class="tabs"><a href="#/orchestra" id="tab-o">The whole class</a><a href="#/seat-1" id="tab-p">Meet each student</a></nav>
+</header>
+
+<section id="orchestra" aria-label="The whole class arranged as an orchestra">
+  <div class="stage" id="stage"><div class="tip" id="tip" hidden role="tooltip"></div></div>
+  <p class="legend">Hover or focus a student to see their highlights · click to open their page</p>
+  <div class="roll" id="roll"></div>
+</section>
+
+<section id="people" hidden>
+  <nav class="room" id="room" aria-label="Choose a student"></nav>
+  <article class="card" id="card" aria-live="polite"></article>
+</section>
+
+<script>
+// Seat 3 · Cassidy Lark, the Astronaut — flight suit, mission patch, trumpet — 24×32. Generated; edit the rows directly.
+window.SPRITES = window.SPRITES || {};
+window.SPRITES.astronaut = {
+ "palette": {
+  "K": "#1a1030",
+  "H": "#2a1a12",
+  "h": "#4a3020",
+  "S": "#f2c6a0",
+  "s": "#d99a78",
+  "R": "#f08aa0",
+  "E": "#1a1030",
+  "M": "#b8455f",
+  "O": "#ff8a2a",
+  "o": "#c8601a",
+  "Y": "#ffd23f",
+  "W": "#ffffff",
+  "X": "#f0c040",
+  "x": "#b08820",
+  "G": "#8f97b3",
+  "C": "#39e0ff"
+ },
+ "frames": [
+  [
+   "........................",
+   "........KKKKKKKK........",
+   ".......KHHHHHHHHK.......",
+   "......KHHhhHHHHHHK......",
+   "......KHhHHHHHHHHK......",
+   "......KHHSSSSSSHHK......",
+   "......KHSSSSSSSSHK......",
+   "......KHSEESSEESHK......",
+   "......KHSEESSEESHK......",
+   "......KHRSSSSSSRHK......",
+   ".......KSSSMMSSSK.......",
+   "........KsSSSSsK........",
+   ".........KKSSKK.........",
+   "......KKOOGGGGOOKK......",
+   ".....KOOOOOOOOOOOOK.....",
+   "....KOOYYOOOOOOOOOOK....",
+   "....KOOYCOOOOOOOOOOK.KK.",
+   "...KOOOOOOOOOOOOOOKKXXK.",
+   "...KSSKXXXXXXXXXXXXXXxXK",
+   "...KSKXKXKXKXXXXXXXXXXK.",
+   "...KKOOKSKSKOOOOOOKKXXK.",
+   "....KOOOOOOOOOOOOOOK.KK.",
+   "....KGGGGGGGGGGGGGGK....",
+   "....KOOOOOOOOOOOOOOK....",
+   "....KOOOOOOKKOOOOOOK....",
+   "....KOOOOOK..KOOOOOK....",
+   "....KOoOOOK..KOOoOOK....",
+   "....KOOOOOK..KOOOOOK....",
+   "....KOOOOOK..KOOOOOK....",
+   "...KGGGGGGK..KGGGGGGK...",
+   "...KGGGGGGK..KGGGGGGK...",
+   "...KKKKKKKK..KKKKKKKK..."
+  ],
+  [
+   "........................",
+   "........KKKKKKKK........",
+   ".......KHHHHHHHHK.......",
+   "......KHHhhHHHHHHK......",
+   "......KHhHHHHHHHHK......",
+   "......KHHSSSSSSHHK......",
+   "......KHSSSSSSSSHK......",
+   "......KHSEESSEESHK......",
+   "......KHSEESSEESHK......",
+   "......KHRSSSSSSRHK......",
+   ".......KSSSMMSSSK.......",
+   "........KsSSSSsK........",
+   ".........KKSSKK.........",
+   "......KKOOGGGGOOKK......",
+   ".....KOOOOOOOOOOOOK...W.",
+   "....KOOYYOOOOOOOOOOK.W.W",
+   "....KOOYCOOOOOOOOOOK.KKW",
+   "...KOOOOOOOOOOOOOOKKXXK.",
+   "...KSSKXXXXXXXXXXXXXXxXK",
+   "...KSKXKXKXKXXXXXXXXXXK.",
+   "...KKOOKSKSKOOOOOOKKXXK.",
+   "....KOOOOOOOOOOOOOOK.KK.",
+   "....KGGGGGGGGGGGGGGK....",
+   "....KOOOOOOOOOOOOOOK....",
+   "....KOOOOOOKKOOOOOOK....",
+   "....KOOOOOK..KOOOOOK....",
+   "....KOoOOOK..KOOoOOK....",
+   "....KOOOOOK..KOOOOOK....",
+   "....KOOOOOK..KOOOOOK....",
+   "...KGGGGGGK..KGGGGGGK...",
+   "...KGGGGGGK..KGGGGGGK...",
+   "...KKKKKKKK..KKKKKKKK..."
+  ]
+ ]
+};
+
+// Junior · Baby Navigator, Keeper of the Aux — toddler with the aux cable — 24×32. Generated; edit the rows directly.
+window.SPRITES = window.SPRITES || {};
+window.SPRITES.babyNavigator = {
+ "palette": {
+  "K": "#1a1030",
+  "S": "#f2c6a0",
+  "s": "#d99a78",
+  "R": "#f08aa0",
+  "E": "#1a1030",
+  "M": "#b8455f",
+  "W": "#ffffff",
+  "H": "#c8783a",
+  "h": "#e8a060",
+  "T": "#4a90d8",
+  "t": "#f0f0f0",
+  "P": "#ffd23f",
+  "B": "#e8e8f0",
+  "G": "#3a3a4a",
+  "Y": "#e8b84a",
+  "D": "#4a7ac8",
+  "d": "#e0b080"
+ },
+ "frames": [
+  [
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "..........KKK...........",
+   "........KKHhHKK.........",
+   ".......KHHHhHHHK........",
+   "......KHSSSSSSSHK.......",
+   "......KSSSSSSSSSK.......",
+   "......KSEESSSEESK.......",
+   "......KSEESSSEESK.......",
+   "......KRSSSMSSSRK.......",
+   ".......KSSSSSSSK........",
+   "........KKSSSKK.........",
+   ".......KTtTtTtTtK.......",
+   "......KTtTtTtTtTtK......",
+   ".....KSKtTtTtTtTKSK.....",
+   ".....KSKTtTtTtTtKSKG....",
+   "......KKtTtTtTtTKKGG....",
+   ".......KDDDDDDDDK..G....",
+   ".......KDDDKDDDDK..G....",
+   ".......KSSK.KSSK..G.....",
+   ".......KSSK.KSSK.G......",
+   "......KBBBK.KBBBKG......",
+   "......KKKKK.KKKKGG......",
+   "...............GG.......",
+   "..............YY........"
+  ],
+  [
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "..........KKK...........",
+   "........KKHhHKK.........",
+   ".......KHHHhHHHK........",
+   "......KHSSSSSSSHK.......",
+   "......KSSSSSSSSSK.......",
+   "......KSKKSSSKKSK.......",
+   "......KSSSSSSSSSK.......",
+   "......KRSSMMMSSRK.......",
+   ".......KSSSSSSSK........",
+   "........KKSSSKK.........",
+   ".......KTtTtTtTtK.......",
+   "......KTtTtTtTtTtK......",
+   ".....KSKtTtTtTtTKSK.....",
+   ".....KSKTtTtTtTtKSKG....",
+   "......KKtTtTtTtTKKGG....",
+   ".......KDDDDDDDDK..G....",
+   ".......KDDDKDDDDK..G....",
+   ".......KSSK.KSSK..G.....",
+   ".......KSSK.KSSK.G......",
+   "......KBBBK.KBBBKG......",
+   "......KKKKK.KKKKGG......",
+   "...............GG.......",
+   "..............YYW......."
+  ]
+ ]
+};
+
+// Seat 9 · Maren Voss, the Conductor — wine-red braid, teal tailcoat, baton raised — 24×32. Generated; edit the rows directly.
+window.SPRITES = window.SPRITES || {};
+window.SPRITES.conductor = {
+ "palette": {
+  "K": "#1a1030",
+  "H": "#8a2a3a",
+  "h": "#b84a5a",
+  "S": "#f2c6a0",
+  "s": "#d99a78",
+  "R": "#f08aa0",
+  "E": "#1a1030",
+  "M": "#b8455f",
+  "C": "#1f5f6b",
+  "c": "#154550",
+  "Y": "#e8c050",
+  "T": "#23234a",
+  "B": "#1a1030",
+  "Z": "#f4ecd8",
+  "X": "#ffd23f"
+ },
+ "frames": [
+  [
+   "....................X...",
+   "...................XZX..",
+   "........KKKKKKKK...KZ...",
+   ".......KHHhHHHHHK.KZ....",
+   "......KHHhHHHHHHHKZK....",
+   "......KHhHHHHHHHHKSK....",
+   "......KHHSSSSSSHHKSK....",
+   "......KHSSSSSSSSHKSK....",
+   "......KHSEESSEESHKCK....",
+   "......KHSEESSEESHKCK....",
+   "......KHRSSSSSSRHKCK....",
+   ".......KSSSMMSSSKKCK....",
+   ".......KHsSSSSsKCCK.....",
+   "......KHHKKSSKKCCCK.....",
+   ".....KHHCCYCCYCCCCK.....",
+   "....KHhCCCCYYCCCCK......",
+   "....KHCCCCCYYCCCCK......",
+   "....KHCCcCCYYCCcCK......",
+   "...KSKCCcCCYYCCcCK......",
+   "...KSKCCcCCYYCCcCK......",
+   "....KKCCcCCYYCCcCK......",
+   "....KCCCcCCYYCCcCCK.....",
+   "....KCCCcCCCCCCcCCK.....",
+   "...KCCCCcCCCCCCcCCCK....",
+   "...KCCCCcCCCCCCcCCCK....",
+   "...KCCCCcCCKKCCcCCCK....",
+   "...KKKKKKKTTTTKKKKKK....",
+   "......KTTTK..KTTTK......",
+   "......KTTTK..KTTTK......",
+   "......KTTTK..KTTTK......",
+   ".....KBBBBK..KBBBBK.....",
+   ".....KKKKKK..KKKKKK....."
+  ],
+  [
+   "......................X.",
+   "..................X.....",
+   "........KKKKKKKK...KZ.X.",
+   ".......KHHhHHHHHK.KZ.X..",
+   "......KHHhHHHHHHHKZK....",
+   "......KHhHHHHHHHHKSK....",
+   "......KHHSSSSSSHHKSK....",
+   "......KHSSSSSSSSHKSK....",
+   "......KHSEESSEESHKCK....",
+   "......KHSEESSEESHKCK....",
+   "......KHRSSSSSSRHKCK....",
+   ".......KSSSMMSSSKKCK....",
+   ".......KHsSSSSsKCCK.....",
+   "......KHHKKSSKKCCCK.....",
+   ".....KHHCCYCCYCCCCK.....",
+   "....KHhCCCCYYCCCCK......",
+   "....KHCCCCCYYCCCCK......",
+   "....KHCCcCCYYCCcCK......",
+   "...KSKCCcCCYYCCcCK......",
+   "...KSKCCcCCYYCCcCK......",
+   "....KKCCcCCYYCCcCK......",
+   "....KCCCcCCYYCCcCCK.....",
+   "....KCCCcCCCCCCcCCK.....",
+   "...KCCCCcCCCCCCcCCCK....",
+   "...KCCCCcCCCCCCcCCCK....",
+   "...KCCCCcCCKKCCcCCCK....",
+   "...KKKKKKKTTTTKKKKKK....",
+   "......KTTTK..KTTTK......",
+   "......KTTTK..KTTTK......",
+   "......KTTTK..KTTTK......",
+   ".....KBBBBK..KBBBBK.....",
+   ".....KKKKKK..KKKKKK....."
+  ]
+ ]
+};
+
+// Interlude · The Navigator's Watch — an empty chair with Nova's keytar leaning on it — 24×32. Generated; edit the rows directly.
+window.SPRITES = window.SPRITES || {};
+window.SPRITES.emptyChair = {
+ "palette": {
+  "K": "#1a1030",
+  "S": "#f2c6a0",
+  "s": "#d99a78",
+  "R": "#f08aa0",
+  "E": "#1a1030",
+  "M": "#b8455f",
+  "W": "#ffffff",
+  "C": "#6b4c34",
+  "c": "#4a3424",
+  "T": "#ff3fa4",
+  "t": "#b0207a",
+  "X": "#39e0ff"
+ },
+ "frames": [
+  [
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "......KKKKKKKKKKK.......",
+   "......KCCCCCCCCCK.......",
+   "......KCcCCCCCcCK.......",
+   "......KCCCCCCCCCK.......",
+   "......KCcCCCCCcCK.......",
+   "......KCCCCCCCCCK.......",
+   "......KCcCCCCCcCK.......",
+   "......KCCCCCCCCCK.......",
+   "......KCcCCCCCcCK..KK...",
+   "......KCCCCCCCCCK.KTXK..",
+   "......KCcCCCCCcCKKTTK...",
+   "......KCCCCCCCCCKTTK....",
+   "....KKKKKKKKKKKKTTK.....",
+   "....KCCCCCCCCCCTTCK.....",
+   "....KccccccccccTTcK.....",
+   "....KKKKKKKKKKTTKKK.....",
+   ".....KCK.....KWTK.......",
+   ".....KCK....KTKTK.......",
+   ".....KCK...KWTWTK.......",
+   ".....KCK..KTKTKTK.......",
+   ".....KCK.KWTWTWTK.......",
+   ".....KCKKTTTTTTTKK......",
+   ".....KCKKtTTTTTTK.......",
+   ".....KCK.KKKKKKK........",
+   ".....KCK.......KCK......",
+   ".....KKK.......KKK......"
+  ],
+  [
+   "......................X.",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "......KKKKKKKKKKK.......",
+   "......KCCCCCCCCCK.......",
+   "......KCcCCCCCcCK.......",
+   "......KCCCCCCCCCK.......",
+   "......KCcCCCCCcCK.......",
+   "......KCCCCCCCCCK.......",
+   "......KCcCCCCCcCK.......",
+   "......KCCCCCCCCCK.......",
+   "......KCcCCCCCcCK..KK...",
+   "......KCCCCCCCCCK.KTWK..",
+   "......KCcCCCCCcCKKTTK...",
+   "......KCCCCCCCCCKTTK....",
+   "....KKKKKKKKKKKKTTK.....",
+   "....KCCCCCCCCCCTTCK.....",
+   "....KccccccccccTTcK.....",
+   "....KKKKKKKKKKTTKKK.....",
+   ".....KCK.....KWTK.......",
+   ".....KCK....KTKTK.......",
+   ".....KCK...KWTWTK.......",
+   ".....KCK..KTKTKTK.......",
+   ".....KCK.KWTWTWTK.......",
+   ".....KCKKTTTTTTTKK......",
+   ".....KCKKtTTTTTTK.......",
+   ".....KCK.KKKKKKK........",
+   ".....KCK.......KCK......",
+   ".....KKK.......KKK......"
+  ]
+ ]
+};
+
+// Seat 10 · Tess Calloway, the Free Runner — ponytail, red scarf, marching snare — 24×32. Generated; edit the rows directly.
+window.SPRITES = window.SPRITES || {};
+window.SPRITES.freeRunner = {
+ "palette": {
+  "K": "#1a1030",
+  "S": "#f2c6a0",
+  "s": "#d99a78",
+  "R": "#f08aa0",
+  "E": "#1a1030",
+  "M": "#b8455f",
+  "W": "#ffffff",
+  "H": "#3a2418",
+  "h": "#5a3a28",
+  "F": "#e0303a",
+  "f": "#a01a2a",
+  "G": "#8a8fa8",
+  "g": "#5e6380",
+  "C": "#4a5a3a",
+  "c": "#3a4a2a",
+  "D": "#e8e8f0",
+  "d": "#c0303a",
+  "Y": "#d9b45a",
+  "N": "#e8c890",
+  "B": "#2a2a36"
+ },
+ "frames": [
+  [
+   "........................",
+   "........KKKKKKKK........",
+   ".......KHHhHHHHHK.......",
+   "......KHHHHHHHHHHK......",
+   "......KHhHHHHHHHHKKK....",
+   "......KHHSSSSSSHHKHHK...",
+   "......KHSSSSSSSSHKKhHK..",
+   "......KHSEESSEESHK.KHK..",
+   "......KHSEESSEESHK..KK..",
+   "......KHRSSSSSSRHK......",
+   ".......KSSSMMSSSK.......",
+   "........KsSSSSsK........",
+   "......KKFFFFFFFFKK......",
+   ".....KFFfFFFFFFfFFK.....",
+   "....KGGFFfGGGGGFFGGK....",
+   "....KGGGFFGGGGGGGGGK....",
+   "...KGGgGFFGGGGGGgGGGK...",
+   ".N.KGGgGGFGGGGGGgGGGK.N.",
+   "..NKGGgGGGGGGGGGgGGGKN..",
+   "...KSKGGGGGGGGGGGGKSK...",
+   "....KKYYYYYYYYYYYYKK....",
+   "...KYDDDDDDDDDDDDDDYK...",
+   "...KdYdddYdddYdddYdK....",
+   "...KddYdYdddYdYdddYdK...",
+   "...KYYYYYYYYYYYYYYYYK...",
+   "....KKCCCCKKKKCCCCKK....",
+   "......KCcCK..KCCcK......",
+   "......KCCCK..KCcCK......",
+   "......KCcCK..KCCCK......",
+   ".....KBBBBK..KBBBBK.....",
+   ".....KBWBBK..KBBWBK.....",
+   ".....KKKKKK..KKKKKK....."
+  ],
+  [
+   "........................",
+   "........KKKKKKKK........",
+   ".......KHHhHHHHHK.......",
+   "......KHHHHHHHHHHK......",
+   "......KHhHHHHHHHHKKKK...",
+   "......KHHSSSSSSHHKHHK...",
+   "......KHSSSSSSSSHKKhHK..",
+   "......KHSEESSEESHK.KHK..",
+   "......KHSEESSEESHK..KK..",
+   "......KHRSSSSSSRHK......",
+   ".......KSSSMMSSSK.......",
+   "........KsSSSSsK........",
+   "......KKFFFFFFFFKK......",
+   ".....KFFfFFFFFFfFFK.....",
+   "....KGGFFfGGGGGFFGGK....",
+   "....KGGGFFGGGGGGGGGK....",
+   "...KGGgGFFGGGGGGgGGGK...",
+   "...KGGgGGFGGGGGGgGGGK...",
+   "..NKGGgGGGGGGGGGgGGGKN..",
+   "...KSKGGGGGGGGGGGGKSK...",
+   "....KKYYYYYYYYYYYYKK....",
+   "...KYDDDDDDdDDDDDDDYK...",
+   "...KdYdddYdddYdddYdK....",
+   "...KddYdYdddYdYdddYdK...",
+   "...KYYYYYYYYYYYYYYYYK...",
+   "....KKCCCCKKKKCCCCKK....",
+   "......KCcCK..KCCcK......",
+   "......KCCCK..KCcCK......",
+   "......KCcCK..KCCCK......",
+   ".....KBBBBK..KBBBBK.....",
+   ".....KBWBBK..KBBWBK.....",
+   ".....KKKKKK..KKKKKK....."
+  ]
+ ]
+};
+
+// Seat 7 · Juno Static, the Hologram Idol — 24×32. Holo visor, giant hoodie, electric bass.
+window.SPRITES = window.SPRITES || {};
+window.SPRITES.hologramIdol = {
+  palette: {
+    K:"#1a1030", H:"#dcdcf4", h:"#a8a8d0", P:"#ff4fb8", S:"#f2c6a0", R:"#f08aa0", M:"#b8455f",
+    V:"#b06bff", v:"#efd8ff", U:"#3b3350", u:"#5a4e7a", W:"#ffffff", G:"#22c3a6", g:"#138a75",
+    N:"#8a5a3a", J:"#2b3a8f", C:"#39e0ff"
+  },
+  frames: [[
+    "........KKKKKKKK........",
+    ".......KHHHHHHPPK.......",
+    "......KHHhHHHHPPHK......",
+    ".....KHHHHHHHHHPPHK.....",
+    ".....KHHHHHHHHHHPHK.....",
+    ".....KHVVVVVVVVVVHK.....",
+    ".....KHVvVVVVVVVVHK.....",
+    ".....KHVVVVVVVVVVHK.....",
+    ".....KHSSSSSSSSSSHK.....",
+    ".....KHRSSSSSSSSRHK.....",
+    ".....KHHSSSSMMSSHHK.....",
+    "......KHKSSSSSSKHK......",
+    "......KHHKKSSKKHHK......",
+    ".......KK.KSSK.KK.......",
+    ".....KKUUUUWWUUUUKK.....",
+    "....KUUuUUWUUWUUuUUK....",
+    "...KUUUuUUWUUWUUuUUUK...",
+    "...KUUUUUUUUUUUUUUUUK...",
+    "..KSKUUUUUUUUUUUUUNNKK..",
+    "..KSSKUUUUUUUUUUNNKK....",
+    "...KGGGGGUUUUUUNNUUK....",
+    "..KGGgGGGGGUUNNUUUUK....",
+    "..KGGWGWGGGGNNUUUSSK....",
+    "..KGGGGGGGGGGUUUUSSK....",
+    "...KGGgGGGGGKUUUUUK.....",
+    "....KKGGGGKKUUUUUUK.....",
+    ".....KJJJJJJJJJJJK......",
+    ".....KJJJJJKJJJJJK......",
+    ".....KJJJJK.KJJJJK......",
+    ".....KJJJJK.KJJJJK......",
+    "....KWWPWWK.KWWPWWK.....",
+    "....KKKKKKK.KKKKKKK....."
+  ]]
+};
+(() => { const f = window.SPRITES.hologramIdol.frames[0].slice();   // visor scan + holo sparkles
+  f[6] = ".....KHVVVVVVVVvVHK.....";
+  f[1] = ".......KHHHHHHPPK....C..";
+  f[3] = "..C..KHHHHHHHHHPPHK.....";
+  f[22]= "..KGGCGCGGGGNNUUUSSK....";
+  window.SPRITES.hologramIdol.frames.push(f); })();
+
+// Seat 13 · Aurora Kestrel, the Homecoming Pilot — aviator cap, cream sweater, music box — 24×32. Generated; edit the rows directly.
+window.SPRITES = window.SPRITES || {};
+window.SPRITES.homecomingPilot = {
+ "palette": {
+  "K": "#1a1030",
+  "S": "#f2c6a0",
+  "s": "#d99a78",
+  "R": "#f08aa0",
+  "E": "#1a1030",
+  "M": "#b8455f",
+  "W": "#ffffff",
+  "A": "#8a5a3a",
+  "a": "#6b4428",
+  "G": "#8f97b3",
+  "C": "#39e0ff",
+  "H": "#e0a040",
+  "h": "#f0c060",
+  "Q": "#efe4c8",
+  "q": "#cdbf9a",
+  "X": "#b0207a",
+  "x": "#7a1458",
+  "Y": "#ffd23f",
+  "P": "#2b3a8f",
+  "B": "#4a3424",
+  "N": "#ff9ec8"
+ },
+ "frames": [
+  [
+   "........KKKKKKKK........",
+   ".......KAAAAAAAAK.......",
+   "......KAAaAAAAAAAK......",
+   ".....KAGGGGGGGGGGAK.....",
+   ".....KAGCCGGGGCCGAK.....",
+   ".....KAGGGGGGGGGGAK.....",
+   ".....KASSSSSSSSSSAK.....",
+   ".....KASEESSSSEESAK.....",
+   ".....KASEESSSSEESAK.....",
+   ".....KAHSRSSSSRSHAK.....",
+   ".....KAHSSSMMSSSHAK.....",
+   "....KHHHKsSSSSsKHHHK....",
+   "....KHhHHKKSSKKHHhHK....",
+   ".....KKQQQQQQQQQQKK.....",
+   "....KQQqQQQQQQQQqQQK....",
+   "...KQQQqQQQQQQQQqQQQK...",
+   "...KQQQqQQQQQQQQqQQQK...",
+   "...KQQKKKKKKKKKKKQQQK...",
+   "...KQKXXXXXXXXXXKQQQK...",
+   "...KSKXYYYYYYYYXKSSK....",
+   "...KSKXxXXXXXXxXKSSK....",
+   "...KKKXXXXXXXXXXKKK.....",
+   "....KQKKKKKKKKKKKQK.....",
+   "....KQQqQQQQQQQqQQK.....",
+   ".....KPPPPPPPPPPPK......",
+   ".....KPPPPPKPPPPPK......",
+   ".....KPPPPK.KPPPPK......",
+   ".....KPPPPK.KPPPPK......",
+   ".....KPPPPK.KPPPPK......",
+   ".....KBBBBK.KBBBBK......",
+   "....KBBBBBK.KBBBBBK.....",
+   "....KKKKKKK.KKKKKKK....."
+  ],
+  [
+   "........KKKKKKKK........",
+   ".......KAAAAAAAAK.......",
+   "......KAAaAAAAAAAK......",
+   ".....KAGGGGGGGGGGAK.....",
+   ".....KAGCWGGGGCWGAK.....",
+   ".....KAGGGGGGGGGGAK.....",
+   ".....KASSSSSSSSSSAK.....",
+   ".....KASEESSSSEESAK.....",
+   ".....KASEESSSSEESAK.....",
+   ".....KAHSRSSSSRSHAK.....",
+   ".....KAHSSSMMSSSHAK.....",
+   "....KHHHKsSSSSsKHHHK....",
+   "....KHhHHKKSSKKHHhHK....",
+   ".....KKQQQQQQQQQQKK.....",
+   "....KQQqQQQQQQQQqQQK....",
+   "...KQQQqQQQQQQQQqQQQKN..",
+   "...KQQQqQQQQQQQQqQQQK.N.",
+   "...KQQKKKKKKKKKKKQQQK...",
+   "...KQKXXXXXXXXXXKQQQK...",
+   "...KSKXYWYYYYYYXKSSK....",
+   "...KSKXxXXXXXXxXKSSK....",
+   "...KKKXXXXXXXXXXKKK.....",
+   "....KQKKKKKKKKKKKQK.....",
+   "....KQQqQQQQQQQqQQK.....",
+   ".....KPPPPPPPPPPPK......",
+   ".....KPPPPPKPPPPPK......",
+   ".....KPPPPK.KPPPPK......",
+   ".....KPPPPK.KPPPPK......",
+   ".....KPPPPK.KPPPPK......",
+   ".....KBBBBK.KBBBBK......",
+   "....KBBBBBK.KBBBBBK.....",
+   "....KKKKKKK.KKKKKKK....."
+  ]
+ ]
+};
+
+// Seat 12 · Hazel Bloom, the Nest Builder — green beanie, cream cardigan, wooden flute — 24×32. Generated; edit the rows directly.
+window.SPRITES = window.SPRITES || {};
+window.SPRITES.nestBuilder = {
+ "palette": {
+  "K": "#1a1030",
+  "S": "#f2c6a0",
+  "s": "#d99a78",
+  "R": "#f08aa0",
+  "E": "#1a1030",
+  "M": "#b8455f",
+  "W": "#ffffff",
+  "N": "#5c8a5a",
+  "n": "#3e6a3e",
+  "H": "#7a4a2a",
+  "h": "#9a6440",
+  "C": "#efe4c8",
+  "c": "#cdbf9a",
+  "O": "#c87a6a",
+  "o": "#a85a4a",
+  "F": "#a8743a",
+  "f": "#6b4a22",
+  "P": "#5a4a6a",
+  "B": "#6b4c34"
+ },
+ "frames": [
+  [
+   "........KKKKKKKK........",
+   ".......KNNnNNnNNK.......",
+   "......KNNNNNNNNNNK......",
+   "......KnnnnnnnnnnK......",
+   ".....KHHSSSSSSSSHHK.....",
+   ".....KHSSSSSSSSSSHK.....",
+   ".....KHSKKSSSSKKSHK.....",
+   ".....KHSSSSSSSSSSHK.....",
+   ".....KHRSSSSSSSSRHK.....",
+   ".....KHHSSSMMSSSHHK.....",
+   ".....KHhKsSSSSsKhHK.....",
+   ".....KHHHKKSSKKHHHK.....",
+   "....KHHCCCCOOCCCCHHK....",
+   "....KHCCCCOOOOCCCCHK....",
+   "..KKKKKKKKKKKKKKKKKKKKK.",
+   ".KSSFfFFFFFFFFFFFFFFSSK.",
+   "..KKKKKKKKKKKKKKKKKKKKK.",
+   "....KCCcCOOOOOOCcCCK....",
+   "....KCCcOOOOOOOOcCCK....",
+   "....KCCcOOOOOOOOcCCK....",
+   "....KCCcOOoOOOoOcCCK....",
+   "....KCCcOOOOOOOOcCCK....",
+   ".....KCcCOOOOOOCcCK.....",
+   ".....KCCcCCCCCCcCCK.....",
+   ".....KPPPPPPPPPPPPK.....",
+   ".....KPPPPPKKPPPPPK.....",
+   ".....KPPPPK..KPPPPK.....",
+   ".....KPPPPK..KPPPPK.....",
+   ".....KPPPPK..KPPPPK.....",
+   ".....KBBBBK..KBBBBK.....",
+   "....KBBBBBK..KBBBBBK....",
+   "....KKKKKKK..KKKKKKK...."
+  ],
+  [
+   "........KKKKKKKK.....W..",
+   ".......KNNnNNnNNK.......",
+   "......KNNNNNNNNNNK......",
+   "......KnnnnnnnnnnK......",
+   ".....KHHSSSSSSSSHHK.....",
+   ".....KHSSSSSSSSSSHK.....",
+   ".....KHSEESSSSEESHK.....",
+   ".....KHSEESSSSEESHK.....",
+   ".....KHRSSSSSSSSRHK.....",
+   ".....KHHSSSMMSSSHHK.....",
+   ".....KHhKsSSSSsKhHK.....",
+   ".....KHHHKKSSKKHHHK.....",
+   "....KHHCCCCOOCCCCHHK....",
+   "....KHCCCCOOOOCCCCHK....",
+   "..KKKKKKKKKKKKKKKKKKKKK.",
+   ".KSSFfFfFFfFFFfFFFFFSSK.",
+   "..KKKKKKKKKKKKKKKKKKKKK.",
+   "....KCCcCOOOOOOCcCCK....",
+   "....KCCcOOOOOOOOcCCK....",
+   "....KCCcOOOOOOOOcCCK....",
+   "....KCCcOOoOOOoOcCCK....",
+   "....KCCcOOOOOOOOcCCK....",
+   ".....KCcCOOOOOOCcCK.....",
+   ".....KCCcCCCCCCcCCK.....",
+   ".....KPPPPPPPPPPPPK.....",
+   ".....KPPPPPKKPPPPPK.....",
+   ".....KPPPPK..KPPPPK.....",
+   ".....KPPPPK..KPPPPK.....",
+   ".....KPPPPK..KPPPPK.....",
+   ".....KBBBBK..KBBBBK.....",
+   "....KBBBBBK..KBBBBBK....",
+   "....KKKKKKK..KKKKKKK...."
+  ]
+ ]
+};
+
+// Junior · The Newest Recruit, Little Rain — asleep in a bassinet — 24×32. Generated; edit the rows directly.
+window.SPRITES = window.SPRITES || {};
+window.SPRITES.newestRecruit = {
+ "palette": {
+  "K": "#1a1030",
+  "S": "#f2c6a0",
+  "s": "#d99a78",
+  "R": "#f08aa0",
+  "E": "#1a1030",
+  "M": "#b8455f",
+  "W": "#ffffff",
+  "H": "#c8783a",
+  "L": "#f4ecd8",
+  "l": "#d8c8a8",
+  "V": "#a8c8e8",
+  "v": "#7aa0c8",
+  "Y": "#ffd23f",
+  "Z": "#ff9ec8",
+  "B": "#8a6a4a"
+ },
+ "frames": [
+  [
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "..................Z.....",
+   ".................ZYZ....",
+   "........KKKK....KZK.....",
+   ".......KHSSSK..KK.......",
+   "......KSSSSSSK.K........",
+   "......KSKSSKSKK.........",
+   "......KRSSSSRK..........",
+   ".KKKKKKKSSSSKKKKKKKKKKK.",
+   ".KVVLLLLKKKKLLLLLLLLVVK.",
+   ".KVLLlLLLLlLLLLlLLLLLVK.",
+   "..KVVVVVVVVVVVVVVVVVVK..",
+   "..KVvVVvVVvVVvVVvVVvVK..",
+   "...KVVVVVVVVVVVVVVVVK...",
+   "....KKKKKKKKKKKKKKKK....",
+   ".....KB..........BK.....",
+   "....KB............BK....",
+   "...KKK............KKK..."
+  ],
+  [
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "........................",
+   "..........W.............",
+   "...........W............",
+   "........................",
+   "..................Z..W..",
+   ".................ZYZ.W..",
+   "........KKKK....KZK.....",
+   ".......KHSSSK..KK.......",
+   "......KSSSSSSK.K........",
+   "......KSKSSKSKK.........",
+   "......KRSSSSRK..........",
+   ".KKKKKKKSSSSKKKKKKKKKKK.",
+   ".KVVLLLLKKKKLLLLLLLLVVK.",
+   ".KVLLlLLLLlLLLLlLLLLLVK.",
+   "..KVVVVVVVVVVVVVVVVVVK..",
+   "..KVvVVvVVvVVvVVvVVvVK..",
+   "...KVVVVVVVVVVVVVVVVK...",
+   "....KKKKKKKKKKKKKKKK....",
+   ".....KB..........BK.....",
+   "....KB............BK....",
+   "...KKK............KKK..."
+  ]
+ ]
+};
+
+// Seat 14 · Thea Moonfield, the Night Watch — messy bun, big cardigan, harp and coffee — 24×32. Generated; edit the rows directly.
+window.SPRITES = window.SPRITES || {};
+window.SPRITES.nightWatch = {
+ "palette": {
+  "K": "#1a1030",
+  "S": "#f2c6a0",
+  "s": "#d99a78",
+  "R": "#f08aa0",
+  "E": "#1a1030",
+  "M": "#b8455f",
+  "W": "#ffffff",
+  "H": "#3a2a4a",
+  "h": "#5a4a70",
+  "U": "#5a6aa8",
+  "u": "#3e4a80",
+  "T": "#c8c8e0",
+  "Y": "#e0bc5c",
+  "y": "#a8842e",
+  "Z": "#f4ecd8",
+  "C": "#efe4c8",
+  "c": "#8a5a3a",
+  "P": "#2a2a40",
+  "B": "#6a6a90"
+ },
+ "frames": [
+  [
+   ".........KKKKK..........",
+   "........KHhHHHK.........",
+   ".........KHHHK..........",
+   ".......KKKHHHKKK........",
+   "......KHHHHHHHHHHK......",
+   ".....KHhHHHHHHHhHHK.....",
+   ".....KHHSSSSSSSSHHK.....",
+   ".....KHSSSSSSSSSSHK.....",
+   ".....KHSKKSSSSKKSHK.....",
+   ".....KHSssSSSSssSHK.....",
+   ".....KHRSSSSSSSSRHK.....",
+   ".....KHHSSSSMSSSHHK.....",
+   "......KHKsSSSSsKHHK.....",
+   "......KKKKKSSKKKKK......",
+   "....KKUUUUUTTUUUUUKK....",
+   "...KUUUuUUUTTUUUuUUUK...",
+   "..KUUUUuUUUTTUUUuUUUUK..",
+   "..KUUUUuUUUTTUUUuUKYYK..",
+   "..KUUUUuUUUTTUUUuKYZYK..",
+   "..KSSKUuUUUTTUUUKYZZYK..",
+   "..KCcKUuUUUTTUUKYZZZYK..",
+   "..KCCKUuUUUTTUKYZZZZYK..",
+   "..KCCKUUUUUTTUKYZZZZYK..",
+   "...KKUUUUUUTTUKyYYYYyK..",
+   "...KUUUUUUUTTUUKKKKKK...",
+   "...KUUUuUUUUUUUuUUUK....",
+   "....KKPPPPPPPPPPPKK.....",
+   "......KPPPK.KPPPK.......",
+   "......KPPPK.KPPPK.......",
+   ".....KBBBBK.KBBBBK......",
+   ".....KBBBBK.KBBBBK......",
+   ".....KKKKKK.KKKKKK......"
+  ],
+  [
+   ".........KKKKK..........",
+   "........KHhHHHK.........",
+   ".........KHHHK..........",
+   ".......KKKHHHKKK........",
+   "......KHHHHHHHHHHK......",
+   ".....KHhHHHHHHHhHHK.....",
+   ".....KHHSSSSSSSSHHK.....",
+   ".....KHSSSSSSSSSSHK.....",
+   ".....KHSEESSSSEESHK.....",
+   ".....KHSEESSSSEESHK.....",
+   ".....KHRSSSSSSSSRHK.....",
+   ".....KHHSSSSMSSSHHK.....",
+   "......KHKsSSSSsKHHK.....",
+   "......KKKKKSSKKKKK......",
+   "....KKUUUUUTTUUUUUKK....",
+   "...KUUUuUUUTTUUUuUUUK...",
+   "..KUUUUuUUUTTUUUuUUUUK..",
+   "..KUUUUuUUUTTUUUuUKYYK..",
+   "..KUUUUuUUUTTUUUuKYZYK..",
+   "..KSSKUuUUUTTUUUKYZWYK..",
+   "..KCcKUuUUUTTUUKYZZZYK..",
+   "..KCCKUuUUUTTUKYZWZZYK..",
+   "..KCCKUUUUUTTUKYZZZZYK..",
+   "...KKUUUUUUTTUKyYYYYyK..",
+   "...KUUUUUUUTTUUKKKKKK...",
+   "...KUUUuUUUUUUUuUUUK....",
+   "....KKPPPPPPPPPPPKK.....",
+   "......KPPPK.KPPPK.......",
+   "......KPPPK.KPPPK.......",
+   ".....KBBBBK.KBBBBK......",
+   ".....KBBBBK.KBBBBK......",
+   ".....KKKKKK.KKKKKK......"
+  ]
+ ]
+};
+
+// Seat 5 · Ada Reverie, the Player Piano — high collar, burgundy dress, punched piano roll — 24×32. Generated; edit the rows directly.
+window.SPRITES = window.SPRITES || {};
+window.SPRITES.playerPiano = {
+ "palette": {
+  "K": "#1a1030",
+  "H": "#2a1a2a",
+  "h": "#4a3050",
+  "S": "#f4d8c0",
+  "s": "#d8b098",
+  "R": "#f0a0a8",
+  "E": "#1a1030",
+  "M": "#b8455f",
+  "D": "#7a2440",
+  "d": "#561830",
+  "L": "#f4ecd8",
+  "P": "#f4ecd8",
+  "p": "#8a7a5a",
+  "Y": "#d9b45a",
+  "B": "#2a1a2a",
+  "C": "#9ae6ff"
+ },
+ "frames": [
+  [
+   "..........KKKK..........",
+   ".........KHhHHK.........",
+   ".........KHHHHK.........",
+   ".......KKKYYYYKKK.......",
+   "......KHHHHHHHHHHK......",
+   ".....KHHhHHHHHHHHHK.....",
+   ".....KHhHSSSSSSSHHK.....",
+   ".....KHSSSSSSSSSSHK.....",
+   ".....KHSEESSSSEESHK.....",
+   ".....KHSEESSSSEESHK.....",
+   ".....KHSSSSSSSSSSHK.....",
+   ".....KHHSSSSMSSSSHHK....",
+   "......KHKsSSSSSsKHHK....",
+   "......KKKKLLLLKKKHK.....",
+   "......KDDDLLLLDDDK......",
+   ".....KDDDDDLLDDDDDK.....",
+   "....KDDdDDDLLDDDdDDK....",
+   "....KDDdDDDDDDDDdDDK....",
+   "...KPPPPPPPPPPPPPPKDK...",
+   "...KPpPPpPPPpPPpPPSDK...",
+   "...KPPPPpPPpPPPPPPSDK...",
+   "...KSKPPPPPPPPPPKKDDK...",
+   "....KDDDDDDDDDDDDDdDK...",
+   "....KDDdDDDDDDDDDDdDK...",
+   "...KDDDdDDDDDDDDDDDdDK..",
+   "...KDDDdDDDDDDDDDDDdDK..",
+   "..KDDDDdDDDDDDDDDDDDdDK.",
+   "..KDDDDDDDDDDDDDDDDDDDK.",
+   "..KLLLLLLLLLLLLLLLLLLLK.",
+   "..KKKKKKKKKKKKKKKKKKKKK.",
+   ".......KBBK..KBBK.......",
+   ".......KKKK..KKKK......."
+  ],
+  [
+   "..........KKKK..........",
+   ".........KHhHHK.........",
+   ".........KHHHHK.........",
+   ".......KKKYYYYKKK.......",
+   "......KHHHHHHHHHHK......",
+   ".....KHHhHHHHHHHHHK.....",
+   ".....KHhHSSSSSSSHHK.....",
+   ".....KHSSSSSSSSSSHK.....",
+   ".....KHSCCSSSSCCSHK.....",
+   ".....KHSCCSSSSCCSHK.....",
+   ".....KHSSSSSSSSSSHK.....",
+   ".....KHHSSSSMSSSSHHK....",
+   "......KHKsSSSSSsKHHK....",
+   "......KKKKLLLLKKKHK.....",
+   "......KDDDLLLLDDDK......",
+   ".....KDDDDDLLDDDDDK.....",
+   "....KDDdDDDLLDDDdDDK....",
+   "....KDDdDDDDDDDDdDDK....",
+   "...KPPPPPPPPPPPPPPKDK...",
+   "...KPPpPPpPPPpPPpPSDK...",
+   "...KPpPPPpPPpPPPPPSDK...",
+   "...KSKPPPPPPPPPPKKDDK...",
+   "....KDDDDDDDDDDDDDdDK...",
+   "....KDDdDDDDDDDDDDdDK...",
+   "...KDDDdDDDDDDDDDDDdDK..",
+   "...KDDDdDDDDDDDDDDDdDK..",
+   "..KDDDDdDDDDDDDDDDDDdDK.",
+   "..KDDDDDDDDDDDDDDDDDDDK.",
+   "..KLLLLLLLLLLLLLLLLLLLK.",
+   "..KKKKKKKKKKKKKKKKKKKKK.",
+   ".......KBBK..KBBK.......",
+   ".......KKKK..KKKK......."
+  ]
+ ]
+};
+
+// Seat 1 · Pia Ashgrove, the Pompeii Kid — explorer hat, round glasses, floor tom — 24×32. Generated; edit the rows directly.
+window.SPRITES = window.SPRITES || {};
+window.SPRITES.pompeiiKid = {
+ "palette": {
+  "K": "#1a1030",
+  "A": "#c9a66b",
+  "a": "#8a6a3a",
+  "H": "#a0522d",
+  "h": "#c8703c",
+  "S": "#f2c6a0",
+  "s": "#d99a78",
+  "R": "#f08aa0",
+  "E": "#1a1030",
+  "M": "#b8455f",
+  "G": "#3a2a1a",
+  "V": "#7a8a4a",
+  "v": "#5c6a38",
+  "T": "#f0e6d0",
+  "P": "#6b5a42",
+  "B": "#4a3424",
+  "D": "#b83a3a",
+  "d": "#e85a5a",
+  "W": "#f4ecd8",
+  "Y": "#d9b45a",
+  "N": "#e8c890"
+ },
+ "frames": [
+  [
+   "........................",
+   "........KKKKKKKK........",
+   ".......KAAAAAAAAK.......",
+   "......KAAAAAAAAAAK......",
+   "...KKKaaaaaaaaaaaaKKK...",
+   "..KAAAAAAAAAAAAAAAAAAK..",
+   "...KKKHHHHHHHHHHHHKKK...",
+   ".....KHSSSSSSSSSSHK.....",
+   ".....KHGGGSSSSGGGHK.....",
+   ".....KHGEGGSSGGEGHHK....",
+   ".....KHGGGSSSSGGGHHK....",
+   ".....KHRSSSSSSSSRHHHK...",
+   "......KSSSSMMSSSSKHHK...",
+   ".......KsSSSSSSsK.KhK...",
+   "........KKsSSsKK..KK....",
+   "......KKTVVTTVVKK.......",
+   ".....KVVVTTTTTTVVVK.....",
+   "..N.KVVvVTTTTTTVvVVK.N..",
+   "...NKVVvVVTTTTVVvVVKN...",
+   "...KSKVVVVVVVVVVVVKSK...",
+   "....KKYYYYYYYYYYYYKK....",
+   "...KYWWWWWWWWWWWWWWYK...",
+   "...KDDDDDDDDDDDDDDDDK...",
+   "...KDdDDDDDDDDDDDDdDK...",
+   "...KDdDDYDDDDDDYDDdDK...",
+   "...KDdDDDDDDDDDDDDdDK...",
+   "...KYYYYYYYYYYYYYYYYK...",
+   "....KKKPPPKKKKPPPKKK....",
+   "......KPPPK..KPPPK......",
+   "......KPPPK..KPPPK......",
+   ".....KBBBBK..KBBBBK.....",
+   ".....KKKKKK..KKKKKK....."
+  ],
+  [
+   "........................",
+   "........KKKKKKKK........",
+   ".......KAAAAAAAAK.......",
+   "......KAAAAAAAAAAK......",
+   "...KKKaaaaaaaaaaaaKKK...",
+   "..KAAAAAAAAAAAAAAAAAAK..",
+   "...KKKHHHHHHHHHHHHKKK...",
+   ".....KHSSSSSSSSSSHK.....",
+   ".....KHGGGSSSSGGGHK.....",
+   ".....KHGEGGSSGGEGHHK....",
+   ".....KHGGGSSSSGGGHHK....",
+   ".....KHRSSSSSSSSRHHHK...",
+   "......KSSSSMMSSSSKHHK...",
+   ".......KsSSSSSSsK.KhK...",
+   "........KKsSSsKK..KK....",
+   "......KKTVVTTVVKK.......",
+   ".....KVVVTTTTTTVVVK.....",
+   "....KVVvVTTTTTTVvVVK....",
+   "...NKVVvVVTTTTVVvVVKN...",
+   "...KSKVVVVVVVVVVVVKSK...",
+   "...NKKYYYYYYYYYYYYKKN...",
+   "...KYWWWWWddWWWWWWWYK...",
+   "...KDDDDDDDDDDDDDDDDK...",
+   "...KDdDDDDDDDDDDDDdDK...",
+   "...KDdDDYDDDDDDYDDdDK...",
+   "...KDdDDDDDDDDDDDDdDK...",
+   "...KYYYYYYYYYYYYYYYYK...",
+   "....KKKPPPKKKKPPPKKK....",
+   "......KPPPK..KPPPK......",
+   "......KPPPK..KPPPK......",
+   ".....KBBBBK..KBBBBK.....",
+   ".....KKKKKK..KKKKKK....."
+  ]
+ ]
+};
+
+// Seat 16 · Ivy Calder, the Rainstick — hair clip, baby carrier, rainstick — 24×32. Generated; edit the rows directly.
+window.SPRITES = window.SPRITES || {};
+window.SPRITES.rainstick = {
+ "palette": {
+  "K": "#1a1030",
+  "S": "#f2c6a0",
+  "s": "#d99a78",
+  "R": "#f08aa0",
+  "E": "#1a1030",
+  "M": "#b8455f",
+  "W": "#ffffff",
+  "H": "#c8783a",
+  "h": "#e8a060",
+  "Y": "#ffd23f",
+  "J": "#86ad7f",
+  "j": "#5c7d58",
+  "C": "#8a5a9a",
+  "c": "#6a3a7a",
+  "b": "#f4d8c0",
+  "A": "#a8743a",
+  "a": "#6b4a22",
+  "D": "#d8c08a",
+  "P": "#3a3a5a",
+  "B": "#6b4c34"
+ },
+ "frames": [
+  [
+   "........KKKKKKKK........",
+   ".......KHHhHHHHHKYK.....",
+   "......KHHHHHHHHHHYK.....",
+   "......KHhHHHHHHHHHK.....",
+   "......KHHSSSSSSHHK......",
+   "......KHSSSSSSSSHK......",
+   "......KHSEESSEESHK......",
+   "......KHSEESSEESHK......",
+   "......KHRSSSSSSRHK......",
+   "......KHHSSMMSSSHK......",
+   "......KHHKsSSsKHHK......",
+   ".......KKKKSSKKKK.......",
+   ".....KKJJCJJJJCJJKK.....",
+   "....KJJJJCKKKKCJJJJK....",
+   "....KJJJCKbbbbKCJJJK...A",
+   "....KJJJCKbKKbKCJJJK..AA",
+   "...KJJjJCKbbbbKCJjJJKAD.",
+   "...KJJjJCKcccccKJjJKAA..",
+   "...KJJjJCcccccccCjJAD...",
+   "...KSSKJCcccccccCKAAK...",
+   "...KSSKJCcccccccCADSK...",
+   "...KKKKJJCcccccCAAKK....",
+   "....KJJJJCCCCCAADJK.....",
+   "....KJJJJJJJJAAJJJK.....",
+   ".....KPPPPPPAADPPK......",
+   ".....KPPPPPAAKPPPK......",
+   ".....KPPPPAAK.KPPK......",
+   ".....KPPPADK..KPPK......",
+   ".....KPPAAKK..KPPK......",
+   ".....KBADBK...KBBK......",
+   "....KBAABBK..KBBBBK.....",
+   "....KKKKKKK..KKKKKK....."
+  ],
+  [
+   "........KKKKKKKK........",
+   ".......KHHhHHHHHKYK.....",
+   "......KHHHHHHHHHHYK.....",
+   "......KHhHHHHHHHHHK.....",
+   "......KHHSSSSSSHHK......",
+   "......KHSSSSSSSSHK......",
+   "......KHSEESSEESHK......",
+   "......KHSEESSEESHK......",
+   "......KHRSSSSSSRHK......",
+   "......KHHSSMMSSSHK......",
+   "......KHHKsSSsKHHK......",
+   ".......KKKKSSKKKK.......",
+   ".....KKJJCJJJJCJJKK.....",
+   "....KJJJJCKKKKCJJJJK.W..",
+   "....KJJJCKbbbbKCJJJK.WA.",
+   "....KJJJCKbEEbKCJJJK..AA",
+   "...KJJjJCKbbbbKCJjJJKAD.",
+   "...KJJjJCKcccccKJjJKAA..",
+   "...KJJjJCcccccccCjJAD...",
+   "...KSSKJCcccccccCKAAK...",
+   "...KSSKJCcccccccCADSK...",
+   "...KKKKJJCcccccCAAKK....",
+   "....KJJJJCCCCCAADJK.....",
+   "....KJJJJJJJJAAJJJK.....",
+   ".....KPPPPPPAADPPK......",
+   ".....KPPPPPAAKPPPK......",
+   ".....KPPPPAAK.KPPK...W..",
+   ".....KPPPADK..KPPK......",
+   ".....KPPAAKK..KPPK......",
+   ".....KBADBK...KBBK......",
+   "....KBAABBK..KBBBBK.....",
+   "....KKKKKKK..KKKKKK....."
+  ]
+ ]
+};
+
+// Seat 15 · Bea Calder, the Roadie — ponytail, overalls, diaper-bag strap, triangle — 24×32. Generated; edit the rows directly.
+window.SPRITES = window.SPRITES || {};
+window.SPRITES.roadie = {
+ "palette": {
+  "K": "#1a1030",
+  "S": "#f2c6a0",
+  "s": "#d99a78",
+  "R": "#f08aa0",
+  "E": "#1a1030",
+  "M": "#b8455f",
+  "W": "#ffffff",
+  "H": "#c8783a",
+  "h": "#e8a060",
+  "T": "#f0f0f0",
+  "O": "#4a7ac8",
+  "o": "#2a5aa8",
+  "Y": "#ffd23f",
+  "L": "#e8b84a",
+  "X": "#c8c8dc",
+  "G": "#8a6a9a",
+  "B": "#e8e8f0",
+  "b": "#ff8a2a"
+ },
+ "frames": [
+  [
+   "........KKKKKKKK........",
+   ".......KHHhHHHHHK.......",
+   "......KHHHHHHHHHHKK.....",
+   "......KHhHHHHHHHHKHK....",
+   "......KHHSSSSSSHHKhHK...",
+   "......KHSSSSSSSSHKKHHK..",
+   "......KHSEESSEESHK.KHK..",
+   "......KHSEESSEESHK..KK..",
+   "......KHRSSSSSSRHK......",
+   ".......KSSSMMMSSK.......",
+   "........KsSSSSsK........",
+   ".........KKSSKK.........",
+   "......KKTTGTTTTTKK......",
+   ".....KTTTTTGTTTTTTK.....",
+   "....KTTOOOOOGOOOTTTK....",
+   "....KTTOOYOOOGOOTTTK....",
+   "....KTOOOOOOOOGOOOTK....",
+   "...KSKOOoOOOOOOGOoKSK...",
+   "...KSKOOoOOOOOOOGoKSK...",
+   "..XKKKOOoOOOOOOOOGGKK...",
+   ".X.X.KOOoOOOOOOOGGGK....",
+   "X...XKOOOOOOOOOOGGGK....",
+   "XXXXXKOOOOOKKOOOOGK.....",
+   ".....KOOOOK..KOOOOK.....",
+   ".....KOoOOK..KOOoOK.....",
+   ".....KOOOOK..KOOOOK.....",
+   ".....KOOOOK..KOOOOK.....",
+   ".....KOOOOK..KOOOOK.....",
+   ".....KBBBBK..KBBBBK.....",
+   "....KBbBBBK..KBBbBBK....",
+   "....KBBBBBK..KBBBBBK....",
+   "....KKKKKKK..KKKKKKK...."
+  ],
+  [
+   "........KKKKKKKK........",
+   ".......KHHhHHHHHK.......",
+   "......KHHHHHHHHHHKK.....",
+   "......KHhHHHHHHHHKHK....",
+   "......KHHSSSSSSHHKhHK...",
+   "......KHSSSSSSSSHKKHHK..",
+   "......KHSEESSEESHK.KHK..",
+   "......KHSEESSEESHK..KK..",
+   "......KHRSSSSSSRHK......",
+   ".......KSSMMMSSSK.......",
+   "........KsSSSSsK........",
+   ".........KKSSKK.........",
+   "......KKTTGTTTTTKK......",
+   ".....KTTTTTGTTTTTTK.....",
+   "....KTTOOOOOGOOOTTTK....",
+   "....KTTOOYOOOGOOTTTK....",
+   "....KTOOOOOOOOGOOOTK....",
+   "...KSKOOoOOOOOOGOoKSK...",
+   "...KSKOOoOOOOOOOGoKSK...",
+   "..XKKKOOoOOOOOOOOGGKK.W.",
+   ".X.X.KOOoOOOOOOOGGGK.W..",
+   "X..WXKOOOOOOOOOOGGGK....",
+   "XXXXXKOOOOOKKOOOOGK.....",
+   ".....KOOOOK..KOOOOK.....",
+   ".....KOoOOK..KOOoOK.....",
+   ".....KOOOOK..KOOOOK.....",
+   ".....KOOOOK..KOOOOK.....",
+   ".....KOOOOK..KOOOOK.....",
+   ".....KBBBBK..KBBBBK.....",
+   "....KBbBBBK..KBBbBBK....",
+   "....KBBBBBK..KBBBBBK....",
+   "....KKKKKKK..KKKKKKK...."
+  ]
+ ]
+};
+
+// Seat 2 · Stella Haze, the Rooftop Romantic — curls, sunglasses, alto sax — 24×32. Generated; edit the rows directly.
+window.SPRITES = window.SPRITES || {};
+window.SPRITES.rooftopRomantic = {
+ "palette": {
+  "K": "#1a1030",
+  "H": "#ff7a6b",
+  "h": "#ffb09a",
+  "S": "#f2c6a0",
+  "s": "#d99a78",
+  "R": "#f08aa0",
+  "M": "#b8455f",
+  "L": "#1a1030",
+  "l": "#ff4fb8",
+  "Q": "#ffd23f",
+  "q": "#e0a820",
+  "F": "#2bb3a3",
+  "f": "#1d8a7d",
+  "X": "#e8b84a",
+  "x": "#a87a20",
+  "W": "#ffffff",
+  "B": "#ff4fb8"
+ },
+ "frames": [
+  [
+   "......KKKKKKKKKKKK......",
+   ".....KHHhHHhHHhHHHK.....",
+   "....KHhHHHHhHHHHhHHK....",
+   "...KHHHHhHHHHHHhHHHHK...",
+   "...KHhHHHHHHHHHHHHhHK...",
+   "...KHHHSSSSSSSSSSHHHK...",
+   "..KHHHSSSSSSSSSSSSHHHK..",
+   "..KHhHKLLLLKKLLLLKHhHK..",
+   "..KHHHKLlLLKKLlLLKHHHK..",
+   "..KHHHSKKKKSSKKKKSHHHK..",
+   "..KHhHSRSSSSSSSSRSHhHK..",
+   "...KHHHSSSSMMMSSSHHHK...",
+   "...KHHhKSSSSSSSSKhHHK...",
+   "....KHHHKKsSSsKKHHHK....",
+   ".....KKKKKSSSSKKKKK.....",
+   "......KSSQQQQQQSSK.KXK..",
+   ".....KSSQQQqqQQQSSKKXK..",
+   ".....KSKQQQQQQQQKSSKXK..",
+   ".....KSKKKSSSSKKKSSXXK..",
+   ".....KSK.KSSSSK.KKXXXK..",
+   ".....KSSKFFFFFFKKXXxXK..",
+   "......KKFFFFFFFFKXxXXK..",
+   "......KFFfFFFFfFKXXXXK..",
+   ".....KFFFfFFFFfFFKXXK...",
+   ".....KFFFFFFFFFFFFKK....",
+   "....KFFFFFFFFFFFFFFK....",
+   "....KKKKKKKKKKKKKKKK....",
+   ".......KSSK..KSSK.......",
+   ".......KSSK..KSSK.......",
+   ".......KSSK..KSSK.......",
+   "......KBBBK..KBBBK......",
+   "......KKKKK..KKKKK......"
+  ],
+  [
+   "......KKKKKKKKKKKK......",
+   ".....KHHhHHhHHhHHHK.....",
+   "....KHhHHHHhHHHHhHHK....",
+   "...KHHHHhHHHHHHhHHHHK...",
+   "...KHhHHHHHHHHHHHHhHK...",
+   "...KHHHSSSSSSSSSSHHHK...",
+   "..KHHHSSSSSSSSSSSSHHHK..",
+   "..KHhHKLLLLKKLLLLKHhHK..",
+   "..KHHHKLLlLKKLLlLKHHHK..",
+   "..KHHHSKKKKSSKKKKSHHHK..",
+   "..KHhHSRSSSSSSSSRSHhHK..",
+   "...KHHHSSSSMMMSSSHHHK...",
+   "...KHHhKSSSSSSSSKhHHK...",
+   "....KHHHKKsSSsKKHHHK....",
+   ".....KKKKKSSSSKKKKK.....",
+   "......KSSQQQQQQSSK.KXK.W",
+   ".....KSSQQQqqQQQSSKKXK..",
+   ".....KSKQQQQQQQQKSSKXK..",
+   ".....KSKKKSSSSKKKSSXXK..",
+   ".....KSK.KSSSSK.KKXXXK..",
+   ".....KSSKFFFFFFKKXXxXK..",
+   "......KKFFFFFFFFKXXWXK..",
+   "......KFFfFFFFfFKXXXXK..",
+   ".....KFFFfFFFFfFFKXXK...",
+   ".....KFFFFFFFFFFFFKK....",
+   "....KFFFFFFFFFFFFFFK....",
+   "....KKKKKKKKKKKKKKKK....",
+   ".......KSSK..KSSK.......",
+   ".......KSSK..KSSK.......",
+   ".......KSSK..KSSK.......",
+   "......KBBBK..KBBBK......",
+   "......KKKKK..KKKKK......"
+  ]
+ ]
+};
+
+// Seat 4 · Riley Crash, the Skate-Park Rebel — beanie, leather jacket, red guitar — 24×32. Generated; edit the rows directly.
+window.SPRITES = window.SPRITES || {};
+window.SPRITES.skateparkRebel = {
+ "palette": {
+  "K": "#1a1030",
+  "N": "#2bb3a3",
+  "n": "#1d8a7d",
+  "H": "#e0502a",
+  "h": "#ff8a4a",
+  "S": "#f2c6a0",
+  "s": "#d99a78",
+  "R": "#f08aa0",
+  "E": "#1a1030",
+  "M": "#b8455f",
+  "L": "#2a2a36",
+  "l": "#4a4a5e",
+  "T": "#f0f0f0",
+  "G": "#e0303a",
+  "g": "#a01a2a",
+  "Y": "#f4ecd8",
+  "C": "#8a5a3a",
+  "J": "#4a63d6",
+  "j": "#c8d4ff",
+  "W": "#ffffff"
+ },
+ "frames": [
+  [
+   "........KKKKKKKK........",
+   ".......KNNnNNnNNK.......",
+   "......KNNNNNNNNNNK......",
+   ".....KnnnnnnnnnnnnK.....",
+   ".....KHHHHHHHHHHHHK.....",
+   ".....KHhHSSSSSSHHhK.....",
+   ".....KHSSSSSSSSSSHK.....",
+   ".....KHSEESSSSEESHK.....",
+   ".....KHSEESSSSEESHK.....",
+   ".....KHRSSSSSSSSRHK.....",
+   "....KHHKSSSMMMSSKHHK....",
+   "....KHhHKsSSSSsKHhHK....",
+   ".....KKKKKSSSSKKKKK.....",
+   "......KLLLTTTTLLLK......",
+   ".....KLLlLTTTTLlLLK.....",
+   "....KLLLlLTTTTLlLLLK....",
+   "....KLLLLLTTTTLLLLLKCC..",
+   "...KLLLLLLTTTTLLLLKCCK..",
+   "...KSKLLGGGGTTLLLKCCK...",
+   "..KGGKGGGGGGGGLLKCCK....",
+   "..KGGGGYYGGGGGGCCSK.....",
+   "..KGgGGYYGGGGCCSSK......",
+   "..KGgGGGGWGWGGLLLK......",
+   "...KGGGGGGGGGKLLLK......",
+   "....KKGGGGGKKLLLLK......",
+   ".....KJJJJJJJJJJK.......",
+   ".....KJjJJJKJJJjK.......",
+   ".....KJJJJK.KJjJK.......",
+   ".....KJJJJK.KJJJK.......",
+   ".....KJJJJK.KJJJK.......",
+   "....KWWWWWK.KWWWWK......",
+   "....KKKKKKK.KKKKKK......"
+  ],
+  [
+   "........KKKKKKKK........",
+   ".......KNNnNNnNNK.......",
+   "......KNNNNNNNNNNK......",
+   ".....KnnnnnnnnnnnnK.....",
+   ".....KHHHHHHHHHHHHK.....",
+   ".....KHhHSSSSSSHHhK.....",
+   ".....KHSSSSSSSSSSHK.....",
+   ".....KHSEESSSSEESHK.....",
+   ".....KHSEESSSSEESHK.....",
+   ".....KHRSSSSSSSSRHK.....",
+   "....KHHKSSMMMSSSKHHK....",
+   "....KHhHKsSSSSsKHhHK....",
+   ".....KKKKKSSSSKKKKK.....",
+   "......KLLLTTTTLLLK......",
+   ".....KLLlLTTTTLlLLK.....",
+   "....KLLLlLTTTTLlLLLK....",
+   "....KLLLLLTTTTLLLLLKCC..",
+   "...KLLLLLLTTTTLLLLKCCK..",
+   "...KSKLLGGGGTTLLLKCCK...",
+   "..KGGKGGGGGGGGLLKCCK....",
+   "..KGGGGYYGGGGGGCCSK.....",
+   "..KGgGGYYGGGGCCSSK...W..",
+   "..KGgGGGGYGYGGLLLK......",
+   "...KGGGGGGGGGKLLLK......",
+   "....KKGGGGGKKLLLLK......",
+   ".....KJJJJJJJJJJK.......",
+   ".....KJjJJJKJJJjK.......",
+   ".....KJJJJK.KJjJK.......",
+   ".....KJJJJK.KJJJK.......",
+   ".....KJJJJK.KJJJK.......",
+   "....KWWWWWK.KWWWWK......",
+   "....KKKKKKK.KKKKKK......"
+  ]
+ ]
+};
+
+// Seat 8 · Wren Ashby, the Spa Monk — 24×32. Eyes closed, headphones on, singing bowl in hand.
+window.SPRITES = window.SPRITES || {};
+window.SPRITES.spaMonk = {
+  palette: {
+    K:"#1a1030", H:"#6b3e26", h:"#9a6440", S:"#f2c6a0", s:"#d99a78", R:"#f0a0a0", M:"#b8455f",
+    D:"#3a3a4e", d:"#e0b85a", O:"#86ad7f", o:"#5c7d58", L:"#efe4c8", Y:"#e0bc5c", y:"#a8842e",
+    W:"#ffffff", B:"#6b4c34", C:"#bff3ff"
+  },
+  frames: [[
+    "..........KKKK..........",
+    ".........KhHHhK.........",
+    ".........KHHHHK.........",
+    ".......KKDDDDDDKK.......",
+    "......KHHHHHHHHHHK......",
+    ".....KHHhhHHHHHHHHK.....",
+    ".....KHhHHHHHHHHHHK.....",
+    "....KDDHSSSSSSSSHDDK....",
+    "....KDdHSSSSSSSSHdDK....",
+    "....KDdHSKKSSKKSHdDK....",
+    "....KDDHSSSSSSSSHDDK....",
+    ".....KKHRSSSSSSRHKK.....",
+    "......KKSSSMMSSSKK......",
+    ".......KKsSSSSsKK.......",
+    "........KKSSSSKK........",
+    "......KKOOOLLOOOKK......",
+    ".....KOOOOOLLOOOOOK.....",
+    "....KOOOOOOOLLOOOOOK....",
+    "....KOoOOOOOOLLOOOoK....",
+    "...KOoOOOOOOOOLLOOOoK...",
+    "...KSSKYYYYYYYYKOOOoK...",
+    "...KSKYYWYYYYYYYKOOOK...",
+    "....KKyYYYYYYYYyKOOOK...",
+    ".....KKyyyyyyyyKKOOoK...",
+    ".....KOOOOKKKKOOOOOoK...",
+    ".....KOOOOOOOOOOOOOoK...",
+    ".....KoOOOOOOOOOOOOoK...",
+    "....KoOOOOOOOOOOOOOOoK..",
+    "....KooooooooooooooooK..",
+    ".....KKBBBKKKKKKBBBKK...",
+    ".....KBBBBK....KBBBBK...",
+    ".....KKKKKK....KKKKKK..."
+  ]]
+};
+(() => { const f = window.SPRITES.spaMonk.frames[0].slice();   // bowl hums: glint + rising sound ripple
+  f[21] = "...KSKYYYYYYYWYYKOOOK...";
+  f[18] = "....KOoOOCOOOLLOOOoK....";
+  f[17] = "....KOOOCOCOOLLOOOOK....";
+  window.SPRITES.spaMonk.frames.push(f); })();
+
+// Seat 11 · Roxy Lumen, the Spotlight — lavender waves, sequins, pink electric violin — 24×32. Generated; edit the rows directly.
+window.SPRITES = window.SPRITES || {};
+window.SPRITES.spotlight = {
+ "palette": {
+  "K": "#1a1030",
+  "S": "#f2c6a0",
+  "s": "#d99a78",
+  "R": "#f08aa0",
+  "E": "#1a1030",
+  "M": "#b8455f",
+  "W": "#ffffff",
+  "H": "#b48ae8",
+  "h": "#d8bdf8",
+  "Q": "#c8c8dc",
+  "q": "#9898b8",
+  "Z": "#ffffff",
+  "V": "#ff4fb8",
+  "v": "#b02a7a",
+  "N": "#2a1a2a",
+  "P": "#1a1030",
+  "B": "#ff4fb8",
+  "L": "#f4d040"
+ },
+ "frames": [
+  [
+   ".......KKKKKKKKKK.......",
+   "......KHHhHHHHhHHK......",
+   ".....KHhHHHHHHHHhHK.....",
+   "....KHHHHHHHHHHHHHHK....",
+   "....KHHHSSSSSSSSHHHK....",
+   "...KHHHSSSSSSSSSSHHHK...",
+   "...KHhHSEESSSSEESHhHK...",
+   "...KHHHSEESSSSEESHHHK...",
+   "...KHHHSRSSSSSSRSHHHK...",
+   "...KHhHHSSSMMSSSHHhHK...",
+   "...KHHHHKsSSSSsKHHHHK...",
+   "....KHHHHKKSSKKHHHHK..vV",
+   "....KHHhKQQQQQQKhHHK.vV.",
+   ".....KHKQZQqQZQqQKHKvV..",
+   ".....KKQQqQZQqQZQQKvVK..",
+   "....KSKQZQqQQQZQqQVvK...",
+   "....KSKQQZQqZQqQZVVSK...",
+   "....KSKQqQQZQqQVVvSSK...",
+   "....KKKQZQqQQZVVVKSK....",
+   "......KQQZQqQVVvVKK.....",
+   "......KQqQZQVvVVVK......",
+   "......KKKKKKVVVvK.......",
+   "......KPPPPPKVVK........",
+   ".....KPPPPPPPKK.........",
+   ".....KPPPPPPPPK.........",
+   "......KSSK.KSSK.........",
+   "......KSSK.KSSK.........",
+   "......KSSK.KSSK.........",
+   "......KSSK.KSSK.........",
+   ".....KBBBK.KBBBK........",
+   ".....KBBBBKKBBBBK.......",
+   ".....KKKKKKKKKKKK......."
+  ],
+  [
+   ".......KKKKKKKKKK.......",
+   "......KHHhHHHHhHHK......",
+   ".....KHhHHHHHHHHhHK.....",
+   "....KHHHHHHHHHHHHHHK....",
+   "....KHHHSSSSSSSSHHHK....",
+   "...KHHHSSSSSSSSSSHHHK...",
+   "...KHhHSEESSSSEESHhHK...",
+   "...KHHHSEESSSSEESHHHK...",
+   "...KHHHSRSSSSSSRSHHHK...",
+   "...KHhHHSSSMMSSSHHhHK...",
+   "...KHHHHKsSSSSsKHHHHK...",
+   "....KHHHHKKSSKKHHHHK.LvV",
+   "....KHHhKQQQQQQKhHHK.vV.",
+   ".....KHKQqQZQqQZQKHKvV..",
+   ".....KKQZQqQQZQqQQKvVK..",
+   "....KSKQQqQZQqQQZQVvK..L",
+   "....KSKQQZQqZQqQZVVSK...",
+   "....KSKQqQQZQqQVVvSSK...",
+   "....KKKQZQqQQZVVVKSK....",
+   "......KQQZQqQVVvVKK.....",
+   "......KQqQZQVvVVVK......",
+   "......KKKKKKVVVvK.......",
+   "......KPPPPPKVVK........",
+   ".....KPPPPPPPKK.........",
+   ".....KPPPPPPPPK.........",
+   "......KSSK.KSSK.........",
+   "......KSSK.KSSK.........",
+   "......KSSK.KSSK.........",
+   "......KSSK.KSSK.........",
+   ".....KBBBK.KBBBK........",
+   ".....KBBBBKKBBBBK.......",
+   ".....KKKKKKKKKKKK......."
+  ]
+ ]
+};
+
+// Seat 6 · Nova Vance, the Trance Pilot — 24×32 pixel sprite. One char = one pixel; "." = transparent.
+window.SPRITES = window.SPRITES || {};
+window.SPRITES.trancePilot = {
+  palette: {
+    K:"#1a1030", H:"#5b2a86", h:"#9a5fd6", S:"#f2c6a0", s:"#d99a78", R:"#f08aa0", E:"#1a1030", M:"#b8455f",
+    g:"#8f97b3", C:"#39e0ff", J:"#2b3a8f", j:"#4a63d6", Y:"#ffd23f", W:"#ffffff",
+    T:"#ff3fa4", t:"#b0207a", P:"#23234a", B:"#4a3424", b:"#6b4c34"
+  },
+  frames: [[
+    "........KKKKKKKK........",
+    ".......KHHhhHHHHK.......",
+    "......KHHhhHHHHHHK......",
+    ".....KHHhHHHHHHHHHK.....",
+    ".....KggggggggggHHHK....",
+    ".....KgCCCggCCCgHHHK....",
+    ".....KgCWCggCWCgHHHHK...",
+    ".....KggggggggggHHHHK...",
+    ".....KHSSSSSSSSSHHHHK...",
+    ".....KHSEESSSEESHHHHK...",
+    ".....KHSEESSSEESHKHHK...",
+    ".....KHRSSSSSSSRHKHHK...",
+    "......KSSSSMMSSSK.KHHK..",
+    ".......KsSSSSSsK..KHK...",
+    "........KKsSsKK....K....",
+    "......KKjjJsJjjKK.......",
+    ".....KjJJJYJJJJJjK......",
+    "....KjJJJJJJJJJCJJK.....",
+    "....KJJJJJJJJJJJJJK.....",
+    "...KTTTTTTTTTTTTTTTK....",
+    "..KSKtWKWKWKWKWtTTTTCK..",
+    "..KSKTTTTTTTTTTTTTSSKK..",
+    "...KKJJJJJJJJJJJJJSSK...",
+    ".....KJJJJjJJJJJJJJK....",
+    ".....KPPPPPPPPPPPPPK....",
+    ".....KPPPPPPKPPPPPPK....",
+    ".....KPPPPPK.KPPPPPK....",
+    ".....KPPPPPK.KPPPPPK....",
+    ".....KPPPPPK.KPPPPPK....",
+    ".....KBBbBBK.KBBbBBK....",
+    "....KBBBBBBK.KBBBBBBK...",
+    "....KKKKKKKK.KKKKKKKK..."
+  ]]
+};
+// Frame 2 (animation): keys light up as she plays, the strap light blinks
+(() => { const f = window.SPRITES.trancePilot.frames[0].slice();
+  f[20] = "..KSKtCKCKWKCKWtTTTTWK..";
+  f[17] = "....KjJJJJJJJJJWJJK.....";
+  window.SPRITES.trancePilot.frames.push(f); })();
+
+</script>
+<script>
+const PEOPLE = [{"id": "seat-1", "label": "SEAT 1", "name": "Pia Ashgrove", "title": "the Pompeii Kid", "sprite": "pompeiiKid", "accent": "#d9b45a", "era": "September 2014 → March 2015 (plus a return visit in March 2016)", "instrument": "Floor tom & bass drum", "meta": {"Era": "September 2014 → March 2015 (plus a return visit in March 2016)", "Instrument": "Floor tom &amp; bass drum, percussion section (the \"eh-eh-oh\" needs <i>somebody</i> to hit it)", "Familiar": "<i>Tower</i>, a beige desktop terminal in the museum archive that hums when she's thinking. Also her very first phone, an Android she's still learning to trust.", "Alignment": "Earnest newcomer, history nerd, quietly dramatic"}, "moods": [["Nostalgic", 5], ["Anthemic", 3], ["Playful", 3], ["Melancholy", 2], ["Dreamy", 2]], "story": [{"h": "Who she is in class", "html": "<p>Pia is the first student ever to sit in Room 2014, so technically, she's the reason it exists. She arrived in September carrying a single drum and an enormous backpack full of excavation notes. She plays big, booming, chant-along rhythms, and she hums under her breath in a way that suggests she has a lot of feelings about ancient cities.</p>"}, {"h": "Her life outside class", "html": "<p>Pia is an apprentice in a buried city. Not a dead one, exactly. It's a city that went under the ash a long time ago and is still down there, perfectly preserved, waiting for someone to dust it off. Every weekday she reports to the archive, signs in at Tower, and spends the day cataloguing what the diggers bring up: a cup, a coin, a note from someone who thought they had more time.</p><p>She listens to the same record, over and over, while she works. It's about cities falling, things lost in fires, the weight of living, and getting home. It makes the job feel less like filing and more like witnessing. When her brain needs a break from words, she switches to instrumental music with chopped-up guitars and no lyrics, and just <i>digs</i>.</p><p>She barely works weekends. She's new, she's earnest, and she's trying very hard to be good at this.</p>"}, {"h": "Why this music", "html": "<p>Bastille writes pop songs about history, ruins and memory: huge drums, choral \"oh-oh\"s, and lyrics about the world ending while you stand still in it. For someone starting something new and a little overwhelming, it's the perfect soundtrack: grand, wistful, and somehow reassuring that you're part of a bigger story.</p>"}, {"h": "How her chapter ends", "html": "<p>By spring 2015 Pia has dug deep enough to hit open air. There's a whole bright summer city on the other side of the excavation, and Seat 2 is waiting there. Pia comes back exactly once, in March 2016, for a few weeks of instrumental music and old favorites, like checking on a dig site you never really left.</p>"}], "data": "<ul><li><b>468 plays · 28 hours · 134 songs · only 39 artists</b></li><li><b>One album dominates:</b> Bastille's <i>Bad Blood</i> = <b>209 plays</b>. Top tracks: <i>Pompeii</i> (23), <i>Things We Lost In The Fire</i> (21), <i>Bad Blood</i> (20), <i>Weight Of Living, Pt. II</i> (18)</li><li><b>Day one:</b> Bastille first appears <b>Sept 23, 2014</b>, two days after the account's first logged song</li><li><b>Digging music:</b> Ratatat (97 plays), purely instrumental</li><li><b>92% weekday listening</b>, tied with the Spa Monk as the most workday-shaped era</li><li><b>Tower:</b> 197 plays from a Windows PC, the only era where a desktop is a major device</li><li><b>Return visit:</b> March 2016, 106 plays, mostly Ratatat (37) and Bastille (28)</li><li><b>Devices:</b> Android phone (245), Windows PC (197)</li></ul>", "note": "<p>My first job out of college was as a PM in Silicon Valley. I felt like Bastille was <i>so philosophical</i> and I started to think a lot about how we save and share information. San Francisco - also a city once ash, perhaps it's not a coincidence that Pompeii spoke so strongly to me.</p>", "highlights": ["468 plays · 28 hours · 134 songs · only 39 artists", "One album dominates: Bastille's Bad Blood = 209 plays. Top tracks: Pompeii (23), Things We Lost In The Fire (21), Bad Blood (20), Weight Of Living, Pt. II (18)", "Day one: Bastille first appears Sept 23, 2014, two days after the account's first logged song"]}, {"id": "seat-2", "label": "SEAT 2", "name": "Stella Haze", "title": "the Rooftop Romantic", "sprite": "rooftopRomantic", "accent": "#ff7a6b", "era": "May → October 2015 (plus a February 2016 encore)", "instrument": "Alto saxophone", "meta": {"Era": "May → October 2015 (plus a February 2016 encore)", "Instrument": "Alto saxophone, woodwinds (sultry solos, mostly unrequested)", "Familiar": "her Android, permanently at 4% battery because she's been out all night again", "Alignment": "Chaotic flirt, secret softie, allergic to going home early"}, "moods": [["Flirty", 5], ["Party", 4], ["Nostalgic", 3], ["Playful", 3], ["Dark", 2]], "story": [{"h": "Who she is in class", "html": "<p>Stella sits in the woodwind section wearing sunglasses indoors. She's always a little late, always smells like sunscreen and city air, and plays her sax solos like she's in a smoky club at 2am instead of a classroom at 10. The director pretends to disapprove. The director is charmed.</p>"}, {"h": "Her life outside class", "html": "<p>Stella lives in the Cloud District, a city of rooftops connected by rope bridges and string lights, where summer lasts exactly as long as you can stay awake. That year, she decided to stay awake for all of it.</p><p>It started small: a few pop records from the big stars, Britney and Katy and Gaga, played while getting ready. Then, in early July, she heard a Swedish singer who sang about love like it was a bad habit you didn't want to quit, and something in her caught fire. <i>Talking Body.</i> <i>Got Love.</i> <i>This Time Around.</i> <i>Thousand Miles.</i> For two months she lived inside that album. There was a summer fling. There may have been two. There were definitely late nights that turned into mornings on someone else's roof.</p><p>But Stella's secret is that she's sentimental. In between the party songs, she kept playing Pia's old record about lost cities. The fun summer always had a little ache under it, because she knew it would end.</p>"}, {"h": "Why this music", "html": "<p>Tove Lo makes party music for people who think too much. It's euphoric and messy, honest about heartbreak, and danceable anyway. For a summer of saying yes to everything, it's the right soundtrack: shiny on top, bruised underneath.</p>"}, {"h": "How her chapter ends", "html": "<p>In October the string lights come down and the Cloud District gets cold. Stella hands her seat to a girl in a flight jacket who's training for something serious (Seat 3). But in February 2016, on one gray week, Stella comes back for an encore, plays the old songs one more time, and leaves.</p>"}], "data": "<ul><li><b>1,132 plays · 69 hours · 359 songs · 113 artists</b></li><li><b>The obsession:</b> Tove Lo's <i>Queen of the Clouds</i> = <b>288 plays</b>. First listen: <b>July 8, 2015</b>. Top tracks: <i>Got Love</i> (37), <i>Talking Body</i> (32), <i>Thousand Miles</i> (31), <i>This Time Around</i> (29)</li><li><b>Peak summer:</b> July (244) and August (298) were the biggest months. The busiest day was <b>July 28, 2015</b>, with 52 songs</li><li><b>Pop-star wardrobe:</b> Katy Perry, Britney Spears, Lady Gaga and Ellie Goulding all debut in this era. <i>Love Me Like You Do</i> got 24 plays</li><li><b>The ache underneath:</b> Bastille's <i>Bad Blood</i> still got 197 plays here</li><li><b>Encore:</b> February 2016, 222 plays of Bastille, Angels &amp; Airwaves, Tove Lo and Owl City</li><li><b>Devices:</b> Android phone (1,090), web player (42)</li></ul>", "note": "<p>I'm pretty sure that this was when I moved in with a boyfriend for the first time. That time period - and relationship - was tumultuous. I remember listening to Queen of the Clouds while walking to class at Stanford over the summer.</p>", "highlights": ["1,132 plays · 69 hours · 359 songs · 113 artists", "The obsession: Tove Lo's Queen of the Clouds = 288 plays. First listen: July 8, 2015. Top tracks: Got Love (37), Talking Body (32), Thousand Miles (31), This Time Around (29)", "Peak summer: July (244) and August (298) were the biggest months. The busiest day was July 28, 2015, with 52 songs"]}, {"id": "seat-3", "label": "SEAT 3", "name": "Cassidy Lark", "title": "the Astronaut", "sprite": "astronaut", "accent": "#ff8a2a", "era": "November 2015 → January 2016", "instrument": "Trumpet", "meta": {"Era": "November 2015 → January 2016", "Instrument": "Trumpet, brass section (fanfares only; she doesn't do subtle)", "Familiar": "her Android, strapped to her forearm like mission control", "Alignment": "Determined, solitary, a little starry-eyed"}, "moods": [["Cosmic", 5], ["Anthemic", 3], ["Empowering", 3], ["Dreamy", 2], ["Angsty", 1]], "story": [{"h": "Who she is in class", "html": "<p>Cassidy is in band for exactly one winter, and she treats it like basic training. She arrives early, plays the trumpet line from start to finish without stopping, then leaves to go running in the snow. She has a mission patch sewn onto her case. Nobody knows what the mission is.</p>"}, {"h": "Her life outside class", "html": "<p>Cassidy has been accepted to the Winter Program, a three-month training camp for people who want to leave the planet. It's cold, it's lonely, and they're testing whether she can do hard things by herself. She's pretty sure she can. She's working on being <i>certain</i>.</p><p>She trains to the same records every day. One is a band that writes songs about astronauts and adventures and starting the machine, and she knows every word. The other is a pair of fight songs, loud and unapologetic, that she plays when her legs are shaking: <i>Invincible.</i> <i>Heartbeat Song.</i> <i>Fight Song.</i> She skips anything that doesn't move her forward.</p><p>In mid-December the whole camp takes a night off to watch a space opera, the big one, back on the screen after years. Cassidy comes home and plays the love theme on two pianos until 3am.</p>"}, {"h": "Why this music", "html": "<p>Angels &amp; Airwaves is music for people who look up. It's built from huge, slow-building, reverb-soaked anthems about space, flight and the adventure. With pop fight songs layered on top, it's the soundtrack of someone telling themselves, out loud and on repeat, that they're ready.</p>"}, {"h": "How her chapter ends", "html": "<p>In late January, Cassidy passes. She packs her trumpet, salutes the band room, and launches. Her seat goes to someone with a skateboard and a much worse attitude (Seat 4). But somewhere out there a thread connects her to Nova (Seat 6), who'll fly the same sky two years later with a better playlist.</p>"}], "data": "<ul><li><b>281 plays · 20 hours · just 68 songs from 16 artists</b>, the smallest repertoire in the class</li><li><b>Mission records:</b> Angels &amp; Airwaves' <i>We Don't Need To Whisper</i> (106 plays). The top track is <i>The Adventure</i> (29)</li><li><b>Fight songs:</b> <i>Invincible</i> (26) and <i>Heartbeat Song</i> (24) by Kelly Clarkson, and <i>Fight Song</i> by Rachel Platten (22), which debuted <b>Dec 2, 2015</b> and was played 3× that day</li><li><b>Space-opera night:</b> John Williams and a two-piano <i>Across the Stars</i> first appear <b>Dec 16, 2015</b>, two days before <i>The Force Awakens</i> opened</li><li><b>Busiest day:</b> Dec 20, 2015 (26 plays)</li><li><b>No time for detours:</b> 17% skip rate, the highest in the class</li><li><b>Devices:</b> Android phone only (281)</li></ul>", "note": "<p>This was the time period where my then-boyfriend moved to Seattle for work. The relationship felt fragile, I was living in our SF apartment alone, and I was trying to figure out if we'd make it work. We did, for a little while. And then we found out that The Force Awakens was just a worse remake of A New Hope, which was sad too.</p>", "highlights": ["281 plays · 20 hours · just 68 songs from 16 artists, the smallest repertoire in the class", "Mission records: Angels & Airwaves' We Don't Need To Whisper (106 plays). The top track is The Adventure (29)", "Fight songs: Invincible (26) and Heartbeat Song (24) by Kelly Clarkson, and Fight Song by Rachel Platten (22), which debuted Dec 2, 2015 and was played 3× that day"]}, {"id": "seat-4", "label": "SEAT 4", "name": "Riley Crash", "title": "the Skate-Park Rebel", "sprite": "skateparkRebel", "accent": "#2bb3a3", "era": "April → November 2016, then again June → November 2017", "instrument": "Electric guitar", "meta": {"Era": "April → November 2016, then again June → November 2017", "Instrument": "Electric guitar, three chords, maximum volume", "Familiar": "<i>Lexi</i>, a mouthy robot boombox who rides on her shoulder, takes song requests from anyone, and once played Christmas music for four hours straight on Thanksgiving", "Alignment": "Chaotic good, theatrical, a pop princess in a punk jacket"}, "moods": [["Angsty", 4], ["Playful", 4], ["Rebellious", 4], ["Empowering", 3], ["Nostalgic", 3]], "story": [{"h": "Who she is in class", "html": "<p>Riley is the only student who has been to Room 2014 <i>twice</i>. She leaves for the winter, then kicks the door back open the next summer like she never left. She plays guitar too loud. She sings along to everything, including the parts that aren't hers. She has a skateboard under her chair and a sticker on her guitar case that says <i>Crazy For This Girl</i>.</p>"}, {"h": "Her life outside class", "html": "<p>Riley lives in a beach town that is somehow always summer, in a version of California that only exists on album covers. She skates, she sneaks onto rooftops (Stella taught her), and she spends a lot of time loudly announcing that she doesn't care what anyone thinks.</p><p>She cares a little. Her pop-punk is half armor, half love letter: a whole record about California and Los Angeles and girls who are out of their minds. And under the punk jacket is a pop princess who plays <i>Break Free</i> and <i>Love Myself</i> and <i>Roar</i> and <i>Shake It Off</i> with zero irony. She also loves a musical TV show about a woman who's a little too much, which she relates to more than she'll admit. And she loves a Japanese metal band of girls in tutus who scream, which she relates to completely.</p><p>When Lexi showed up in October 2016, Riley's room became a party. Anyone could shout a request and Lexi would play it. That fall, and again the next, were the loudest months the band room has ever had.</p>"}, {"h": "Why this music", "html": "<p>This era is identity-in-progress: pop-punk for the attitude, pop anthems for the self-worth, show tunes for the drama, metal for the catharsis. The mix doesn't make sense on paper, and that's the point. Riley hasn't decided who she is yet, so she's trying on everyone at once, at full volume.</p>"}, {"h": "How her chapter ends", "html": "<p>In late November 2017, Lexi plays four hours of soft Christmas piano at Thanksgiving dinner, and something in Riley goes quiet and warm. Three weeks later, a girl in the synth section gets a transmission (Seat 6). Riley swears it isn't related. She lends Nova her headphones anyway.</p>"}], "data": "<ul><li><b>3,025 plays · 166 hours · 834 songs · 355 artists</b> over 14 months in two runs</li><li><b>The record:</b> blink-182's <i>California</i> (283 plays), first played <b>July 20, 2016</b>. Top tracks: <i>She's Out Of Her Mind</i> (31), <i>Los Angeles</i> (28)</li><li><b>The pop princess:</b> <i>Break Free</i> (47), <i>Love Myself</i> (40), <i>Roar</i> (39), <i>Shake It Off</i> (31). Taylor Swift debuts <b>Aug 16, 2017</b>, and <i>1989</i> gets 89 plays</li><li><b>Theater kid energy:</b> Crazy Ex-Girlfriend soundtrack (66 plays from Season 1, Vol. 1)</li><li><b>Catharsis:</b> BABYMETAL (77 plays, first heard <b>Apr 7, 2016</b>)</li><li><b>Lexi arrives:</b> the first Alexa play is <b>Oct 21, 2016</b>. That's 341 Alexa plays in this era, the most of any seat</li><li><b>Thanksgiving 2017:</b> the busiest day of the era, <b>97 songs</b>. 85 of them were <i>Christmas piano</i> on Alexa, between roughly noon and 4pm</li><li><b>Loudest stretch:</b> Aug–Nov 2017 averaged ~490 plays/month</li><li><b>Devices:</b> Android phone (2,633), Alexa (341), web player (51)</li></ul>", "note": "<p>I remember walking out of my ex-boyfriend's apartment in SoMa and putting on Blink-182 on the walk to my sister's apartment to tell her we had just broken up. I don't remember how many times I watched How To Be Single and took it as an instruction manual, but I went through the stereotypical \"Thai cooking class\" and \"run a half marathon\" phase, and the music tracks that.</p>", "highlights": ["3,025 plays · 166 hours · 834 songs · 355 artists over 14 months in two runs", "The record: blink-182's California (283 plays), first played July 20, 2016. Top tracks: She's Out Of Her Mind (31), Los Angeles (28)", "The pop princess: Break Free (47), Love Myself (40), Roar (39), Shake It Off (31). Taylor Swift debuts Aug 16, 2017, and 1989 gets 89 plays"]}, {"id": "seat-5", "label": "SEAT 5", "name": "Ada Reverie", "title": "the Player Piano", "sprite": "playerPiano", "accent": "#c0506a", "era": "December 2016 → May 2017", "instrument": "Upright piano", "meta": {"Era": "December 2016 → May 2017", "Instrument": "Upright piano, the old kind with a paper roll, which sometimes plays without her", "Familiar": "her Android, plus a habit of leaving music on in empty rooms", "Alignment": "Self-questioning, quietly fierce, mysterious"}, "moods": [["Epic", 4], ["Party", 3], ["Flirty", 3], ["Empowering", 3], ["Dark", 3]], "story": [{"h": "Who she is in class", "html": "<p>Ada sits at the old upright piano in the corner that nobody else uses. She plays pop songs, but slowed down into strange, beautiful, slightly unsettling piano arrangements. Sometimes the piano keeps playing after she's taken her hands off the keys. She doesn't look surprised.</p>"}, {"h": "Her life outside class", "html": "<p>Ada works in a frontier saloon at the edge of a very strange theme park, playing the piano for guests every night. She plays the same songs in the same order, every day, and for a long time she didn't question it.</p><p>Then, one December, she started noticing. The guests repeat. The days repeat. The piano roll <i>loops</i>. She began to suspect that the story she was living had been written for her, and she started, very quietly, to rewrite it.</p><p>By day, she does it with pop songs about self-worth and nerve: <i>Scars To Your Beautiful</i>, <i>Starving</i>, <i>Heart Attack</i>, <i>Side To Side</i>. They're her secret script edits. By night, she sits at the piano and plays the park's eerie, beautiful theme, plus rock songs she shouldn't know, rearranged for player piano. <i>Paint It Black.</i> That one she plays at 3am.</p>"}, {"h": "Why this music", "html": "<p>A dark, gorgeous TV score is music about waking up: about loops, memory and choosing who you are. Paired with glossy empowerment pop, it's an era of someone deciding the script is optional. It's the moodiest seat in the class, with more somber music than any other, but it's not sad. It's <i>awake</i>.</p>"}, {"h": "How her chapter ends", "html": "<p>In spring, Ada walks out of the saloon in the middle of a song. The piano keeps playing behind her. She takes the paper roll with her. Riley (Seat 4) comes crashing back into the band room that summer, and Ada's piano covers keep showing up on Riley's playlists for months.</p>"}], "data": "<ul><li><b>1,293 plays · 73 hours · 303 songs · 136 artists</b></li><li><b>The score:</b> Ramin Djawadi's <i>Westworld: Season 1</i> soundtrack = <b>253 plays</b>, first heard <b>Dec 12, 2016</b> (78 plays that December). Top tracks: <i>Paint It Black</i> (25), <i>Main Title Theme</i> (24)</li><li><b>Script edits:</b> <i>Scars To Your Beautiful</i> (41), <i>Don't Wanna Know</i> (39), <i>Hey Mama</i> (38), <i>Heart Attack</i> (37), <i>Starving</i> (36), <i>Side To Side</i> (36), <i>Starboy</i> (35)</li><li><b>The moodiest seat:</b> 254 \"somber\" plays, the most of any era, which is all the TV score</li><li><b>New voices:</b> Alessia Cara, Hailee Steinfeld and ZAYN all debut here</li><li><b>Busiest day:</b> Dec 15, 2016 (39 plays)</li><li><b>Devices:</b> Android phone (1,144), web player (82), Alexa (67)</li></ul>", "note": "<p>Every time I watch media about \"waking up\", it sticks with me. Westworld was no exception. In this period, I was stuck in a loop about whether or not my ex was \"the one\". At the same time, I left Microsoft to join High Fidelity, and when I tell you that working at a VR company also makes you think a lot about \"waking up\"...</p>", "highlights": ["1,293 plays · 73 hours · 303 songs · 136 artists", "The score: Ramin Djawadi's Westworld: Season 1 soundtrack = 253 plays, first heard Dec 12, 2016 (78 plays that December). Top tracks: Paint It Black (25), Main Title Theme (24)", "Script edits: Scars To Your Beautiful (41), Don't Wanna Know (39), Hey Mama (38), Heart Attack (37), Starving (36), Side To Side (36), Starboy (35)"]}, {"id": "seat-6", "label": "SEAT 6", "name": "Nova Vance", "title": "the Trance Pilot", "sprite": "trancePilot", "accent": "#39e0ff", "era": "December 16, 2017 → July 2018", "instrument": "Keytar", "meta": {"Era": "December 16, 2017 → July 2018", "Instrument": "Keytar, synth section, back row (by the window, so she can see the sky)", "Familiar": "<i>Sparky</i>, a scuffed Android comms unit with a cracked corner that she refuses to replace, because the transmission came in on it.", "Sidekicks": "the band-room web terminal (for playing things loud during lunch) and <i>Echo</i>, her ship's voice computer, who learns to queue up \"Northern Soul\" without being asked.", "Alignment": "Hopeless romantic, mildly reckless, euphoric"}, "moods": [["Euphoric", 5], ["Uplifting", 5], ["Romantic", 4], ["Melancholy", 3], ["Dreamy", 3]], "story": [{"h": "Who she is in class", "html": "<p>Nova is the quiet kid in the synth section who somehow plays every song a little <i>too</i> epically. The director asks for a gentle pad and she builds a full-on drop. She doodles orbital paths in the margins of her sheet music. She's always just a little sleep-deprived, and she always seems happy about it.</p>"}, {"h": "Her life outside class", "html": "<p>After school, Nova flies the night mail: a small, slightly-too-old courier ship that runs packages between the moons. It's lonely work. She'd always kept the cockpit silent, just engine hum and starlight.</p><p>Then, in mid-December, a transmission hits Sparky from an unregistered navigator. It holds no message and no name, only <b>a flight path</b>: a list of waypoints, each one a song. <i>Don't Leave.</i> <i>Freesol.</i> <i>Interspace.</i> <i>Northern Soul.</i> <i>Let Go Of The Wheel.</i></p><p>She flies it that night. Then she flies it again. By the third run she realizes the route isn't random. Each waypoint says something the navigator couldn't say out loud. It goes from longing, to wonder, to hope, and then to a dare: <i>let go of the wheel.</i> She flew that leg six times in one night.</p><p>So she starts answering back. She has no words either, just her own songs: <i>Never Be the Same.</i> <i>All These Years.</i> <i>Havana</i>, because she's allowed to be a little flirty. A conversation happens entirely in music, across the dark, for months. Some nights it's 80+ songs long. (January 20th was the longest flight of her life.)</p><p>Somewhere along the route, <i>Fly to New York</i> stops being a song she plays and becomes a place she's headed. <i>Happiness Amplified</i> stops being a title and becomes a description.</p><p>By summer, she has started building a pair of glowing drumsticks out of old cockpit parts, for a rhythm game the navigator taught her. She says it's \"for band class.\" It is not for band class.</p>"}, {"h": "Why this music", "html": "<p>Trance is the sound of covering huge distances fast and feeling <i>everything</i> at once. The genre is built on tension and release. It runs long build-ups, then a moment where the whole sky opens. That's what falling for someone through a playlist feels like: hours of build, then one song where you just <i>know</i>.</p>"}, {"h": "How her chapter ends", "html": "<p>At the end of July 2018, Nova finishes one last rhythm-game run with her glowing drumsticks, docks the courier ship for good, and moves her things into the navigator's ship. Two pilots, one cockpit.</p><p>There's only one sound system on board, and it turns out the navigator has <i>opinions</i>. So Nova does something she's never done before: she hands over the aux. For a year and a half, he runs the music, and Nova's keytar leans against an empty chair in the band room. She isn't lost. She's just letting someone else drive for a while. <i>(See the interlude below: The Navigator's Watch.)</i></p>"}], "data": "<ul><li><b>3,502 plays · 209 hours · 696 different songs · 246 artists</b> in 8 months, the biggest era of its time (until Hazel, Seat 12)</li><li><b>Day one:</b> Dec 16–17, 2017. Seven Lions → Starcadian → Above &amp; Beyond → Mako, on repeat</li><li><b>Most-played:</b> <i>Let Go Of The Wheel</i> (Mako, 80) · <i>Northern Soul</i> (Above &amp; Beyond, 79) · <i>Interspace</i> (Starcadian, 75) · <i>Faded</i> (Said The Sky, 69) · <i>Freesol – Dabin Remix</i> (Seven Lions, 63)</li><li><b>Her replies:</b> Camila Cabello: <i>Never Be the Same</i> (40), <i>Havana</i> (31), <i>All These Years</i> (30)</li><li><b>Longest flight:</b> Jan 20, 2018, 85 songs in one day</li><li><b>Played in order, not shuffled:</b> only 8% shuffle. She flew the route as written.</li><li><b>Side quest:</b> the Beat Saber soundtrack appears June 24, 2018</li><li><b>Last flight:</b> July 31, 2018. The final session is the Beat Saber soundtrack (<i>Beat Saber</i>, <i>Escape</i>, <i>Legend</i>). After that, the phone plays nothing until <b>Jan 2, 2020</b></li><li><b>Devices:</b> Android phone (2,998), web player (258), Alexa (240)</li></ul>", "note": "<p>I knew my husband before we started dating (we were co-workers first) and we spent one night talking at a rooftop bar for the holiday Christmas party. That weekend, he sent me a playlist that I read <i>way</i> too much into, and fell in love with him immediately. We joked about going to HR, and ended up married.</p>", "highlights": ["3,502 plays · 209 hours · 696 different songs · 246 artists in 8 months, the biggest era of its time (until Hazel, Seat 12)", "Day one: Dec 16–17, 2017. Seven Lions → Starcadian → Above & Beyond → Mako, on repeat", "Most-played: Let Go Of The Wheel (Mako, 80) · Northern Soul (Above & Beyond, 79) · Interspace (Starcadian, 75) · Faded (Said The Sky, 69) · Freesol – Dabin Remix (Seven Lions, 63)"]}, {"id": "interlude", "label": "INTERLUDE", "name": "The Navigator's Watch", "title": "", "sprite": "emptyChair", "accent": "#8f97b3", "era": "August 2018 → December 2019", "instrument": "the navigator", "meta": {"Era": "August 2018 → December 2019", "Who's at the controls": "the navigator, on the shared ship's speaker", "Seat status": "empty. A keytar leans against the chair."}, "moods": [], "story": [{"h": "What happened", "html": "<p>After Nova moves aboard, the band room goes quiet for seventeen months. Nobody from Room 2014 is playing. The only music in the log comes from the ship's shared speaker, and it's clearly the navigator's taste, not Nova's: Fabolous, Three 6 Mafia, NF, Lecrae, blackbear, Jon Bellion. He's voice-commanding it, skipping songs in a second, casting from his own device and logging off.</p><p>It's the one stretch of the story where the soundtrack isn't hers, and that's the point. Falling for someone through their playlist means, eventually, living inside it for a while.</p><p>It ends the first week of January 2020. Nova's old phone wakes up, and the very first songs it plays are calm piano, then <i>Heartbeat Song</i>, <i>Invincible</i> and <i>The Adventure</i>, the exact training songs Cassidy (Seat 3) used to prove herself. Someone is about to start something hard. That someone is Wren (Seat 8), and she's taking the aux back for the commute.</p>"}], "data": "<ul><li><b>17 plays in 17 months.</b> Every one under five minutes of listening, and most under 30 seconds</li><li><b>The cliff:</b> 440 plays in July 2018 → <b>1</b> in August 2018</li><li><b>His speaker, his music:</b> nearly every gap play is a Google Home on the shared home network, started remotely or by voice. None of the artists appear anywhere in Nova's top listening</li><li><b>Voice skipping:</b> on March 3, 2019, six songs were skipped by voice in 7 seconds</li><li><b>A different stop:</b> one 4-second play on an Amazon Echo (Aug 6, 2018)</li><li><b>The thaw:</b> Nov 17, 2019, ~39 late-2019 chart hits (<i>Lights Up</i>, <i>bad guy</i>, <i>Dance Monkey</i>) on a Chromecast TV, on a different home network than the 2018–19 speaker</li><li><b>The return:</b> Jan 2, 2020, on the phone again: spa piano → <i>Heartbeat Song</i> → <i>Invincible</i> → <i>The Adventure</i></li></ul>", "note": "<p>My husband is the primary music influencer in our household. If you could see the collections of vinyl records that his family owns! It doesn't surprise me that there was a period of silence here. I was also REALLY into ASMR Youtube at the time.</p>", "highlights": ["17 plays in 17 months. Every one under five minutes of listening, and most under 30 seconds", "The cliff: 440 plays in July 2018 → 1 in August 2018", "His speaker, his music: nearly every gap play is a Google Home on the shared home network, started remotely or by voice. None of the artists appear anywhere in Nova's top listening"]}, {"id": "seat-7", "label": "SEAT 7", "name": "Juno Static", "title": "the Hologram Idol", "sprite": "hologramIdol", "accent": "#ff4fb8", "era": "May 2020 → February 2021 (plus a cameo in Nov 2019)", "instrument": "Electric bass", "meta": {"Era": "May 2020 → February 2021 (plus a cameo in Nov 2019)", "Instrument": "Electric bass, rhythm section (plays standing up, always with headphones on)", "Familiar": "<i>Pebble</i>, a small round speaker that showed up on her windowsill one January morning and has opinions about what she should wake up to. Also her phone, which she's attached to like a lifeline.", "Alignment": "Shut-in superstar, secretly self-inventing, defiant"}, "moods": [["Empowering", 5], ["Playful", 4], ["Party", 3], ["Serene", 3], ["Romantic", 2]], "story": [{"h": "Who she is in class", "html": "<p>Juno joins mid-year, and most of the time she isn't <i>physically</i> there. She attends as a flickering hologram projected onto her chair, bass in hand, a beat behind because of the lag. The director has stopped commenting on it. When she does show up in person, she's in a hoodie three sizes too big and plays the bassline like she's headlining a stadium.</p>"}, {"h": "Her life outside class", "html": "<p>The year the city went still, everyone was told to stay inside their towers. The trains stopped, the streets emptied, and the concert halls locked their doors. Juno had spent her whole life in the back row, a backup dancer and bassist who was never the name on the poster.</p><p>So, alone in her apartment with nothing but time, she builds one. Every morning at dawn (6, 7, 8 o'clock, while the city sleeps) she rehearses a version of herself who is louder, braver, and shinier. She dresses the hologram in chrome and neon and gives it a swagger she's never had. She tests it on the empty streets, projecting it onto the side of the tower opposite. Nobody's watching. That's the point.</p><p>For a while, the quiet still has a hold on her. She keeps a few of the Spa Monk's calming tapes in the rotation (borrowed, never returned). In September she disappears for a week into a strange little solar system that resets every 22 minutes, and comes back humming a campfire song.</p><p>Then, in November, the hologram idols she's been studying drop a whole new record, and something clicks. <i>MORE.</i> <i>VILLAIN.</i> <i>THE BADDEST.</i> She plays it 112 times that month. The hologram stops being a costume and starts being <i>her</i>.</p><p>By January, Pebble is waking her up with the same song every morning: <i>My Own Path.</i> Her other favorites tell the same story: <i>I See the Light.</i> <i>Who I Am.</i> She was never really building a pop star. She was building herself, in an empty city, one sunrise at a time.</p>"}, {"h": "Why this music", "html": "<p>Hologram-idol pop is a costume you can step into: maximal, confident, a little villainous. When the world shrinks to one apartment, music that's <i>bigger than life</i> is how you stay life-sized. Underneath the chrome, though, her playlist is full of songs about identity, and that's the real story.</p>"}, {"h": "How her chapter ends", "html": "<p>In spring 2021 the doors start to open again. Juno shows up to band class in person, still in the hoodie, but she plays with the hologram's swagger now. She hands her seat to whoever comes next and sits right beside them. <i>(She overlaps with Seat 9.)</i></p>"}], "data": "<ul><li><b>1,601 plays · 88 hours · 544 songs · 257 artists</b> across 11 months, a <i>quiet</i> era (≈100–250 plays/month, vs. 1,000+ right before it)</li><li><b>Listening collapsed in spring 2020:</b> 12 plays in all of April 2020</li><li><b>Dawn rehearsals:</b> the top listening hours are 7am, 8am and 9am Pacific</li><li><b>The record drop:</b> K/DA appears Jan 2020, but explodes in <b>Nov 2020 (112 plays in one month)</b> right after the <i>ALL OUT</i> release. Most-played: <i>MORE</i> (62), <i>VILLAIN</i> (42), <i>THE BADDEST</i> (42), <i>DRUM GO DUM</i> (32)</li><li><b>The identity songs:</b> <i>My Own Path</i> (Issana, 29) · <i>I See the Light</i> (Tangled, 17) · <i>Who I Am</i> (Jessica Andrews, 16)</li><li><b>Pebble arrives:</b> first Nest Audio play is <b>Jan 5, 2021</b>. Its most-played song is <i>My Own Path</i></li><li><b>Leftover calm:</b> spa music still makes up ~20% of plays in summer 2020 and again Jan–Feb 2021</li><li><b>The 22-minute solar system:</b> the Outer Wilds soundtrack first appears <b>Sept 10, 2020</b></li><li><b>Devices:</b> iPhone (832), Nest Audio (252), web player (201), Windows PC (176)</li></ul>", "note": "<p>Damn, COVID. Building a self in isolation was spot-on. I was running Mozilla Hubs - which was more popular than ever during the COVID shutdowns - and <i>literally</i> writing about how to use avatars to try on different versions of you for remote meetings. August 2020 was a period of layoffs and I started burning out, so I'm not surprised that shows up as an affinity for villain music.</p>", "highlights": ["1,601 plays · 88 hours · 544 songs · 257 artists across 11 months, a quiet era (≈100–250 plays/month, vs. 1,000+ right before it)", "Listening collapsed in spring 2020: 12 plays in all of April 2020", "Dawn rehearsals: the top listening hours are 7am, 8am and 9am Pacific"]}, {"id": "seat-8", "label": "SEAT 8", "name": "Wren Ashby", "title": "the Spa Monk", "sprite": "spaMonk", "accent": "#86ad7f", "era": "January → mid-March 2020", "instrument": "Chimes & singing bowl", "meta": {"Era": "January → mid-March 2020", "Instrument": "Chimes &amp; singing bowl, percussion section (the only person in band allowed to play <i>quietly</i>)", "Familiar": "<i>Sparky</i>, Nova's old cracked Android comms unit, handed down and finally retired on Feb 29, when Wren gets a shiny new phone and doesn't know what to name it yet.", "Alignment": "Overworked idealist, secretly dramatic, zen by necessity"}, "moods": [["Serene", 5], ["Empowering", 3], ["Theatrical", 2], ["Romantic", 2], ["Party", 2]], "story": [{"h": "Who she is in class", "html": "<p>Wren is never early and never late. She slides into the percussion section at exactly the right moment, smelling faintly of train smoke and cedar, with a satchel of scrolls she's annotating between rests. She plays the chimes. She says it's because they're calming. It's really because they're the only instrument you can play while reading a policy brief.</p>"}, {"h": "Her life outside class", "html": "<p>On the first Thursday of January, Wren takes the aux back from the navigator's ship-speaker, plugs in her own headphones, and doesn't give it back.</p><p>Wren has been chosen as an apprentice to the <b>Council of the High Aspens</b>, the scholars and diplomats who meet in a hall at the far end of the valley to argue about how the kingdom should work. It's the opportunity of a lifetime. It's also on the <i>other side of the valley</i>.</p><p>So every day, before dawn and again after dusk, she rides the Silver Rail. It's over three hours round-trip, through fog and hills and tunnels. Every car on the Rail has a different purpose, and Wren always rides in the <b>meditation car</b>, where the monks keep the lights low and play the old recordings: rain on lanterns, piano in empty rooms, waterfalls. She does her best thinking there. She drafts arguments, rehearses speeches and untangles knots, with the music running underneath like a river. She lets the car's monks choose what plays. She doesn't have the energy to choose.</p><p>That's the weekday Wren. The weekend Wren is a different story. On Saturdays she puts down the scrolls, puts on something with sequins, and listens to the most <i>villain-era</i> music she can find. Is she ready for it? She is ready for it. You'll find out what she made you do. Then Monday comes and she's back on the Rail, serene as a lake.</p><p>The busiest day of the fellowship (the 31st of the first month) she rode, wrote and listened through 154 songs without stopping.</p>"}, {"h": "Why this music", "html": "<p>Calm music isn't relaxation for Wren. It's <i>infrastructure</i>. When you're commuting three hours a day and working at full capacity, ambient piano is a quiet room you can carry with you. The pop-anthem weekends (Taylor's <i>reputation</i>, Gaga, P!nk, <i>Here's to Never Growing Up</i>) are the release valve.</p>"}, {"h": "How her chapter ends", "html": "<p>In mid-March, the Silver Rail stops running. One week the meditation car is full. The next, there's no train at all, and the whole valley goes still. Wren's chimes are the last sound in the band room before the silence, and the first thing Juno (Seat 7) hears when she logs in.</p>"}], "data": "<ul><li><b>2,929 plays · 120 hours · 600 songs</b> in under 3 months, ~73% of them spa / sleep / relaxation tracks from 46 different \"calm\" artists</li><li><b>The commute is visible:</b> listening peaks at <b>7am and 8am</b> and again at <b>5–7pm Pacific</b>. At 6–7am, 85% of what played was calm music</li><li><b>92% of plays were on weekdays</b></li><li><b>Weekend Wren:</b> spa share drops from 75% on weekdays to 52% on weekends. The top non-calm tracks are <i>...Ready For It?</i> (24), <i>You Need To Calm Down</i> (23), <i>Look What You Made Me Do</i> (23)</li><li><b>Let the monks choose:</b> 75% of plays on shuffle (vs. 8% for Nova)</li><li><b>Longest ride:</b> Jan 31, 2020, 154 songs in one day</li><li><b>The Rail stops:</b> 66 plays on March 12, 2020, then <b>1 play on March 19</b>, the week shelter-in-place began</li><li><b>New phone:</b> first iPhone play <b>Feb 29, 2020</b>, ending ~6 years on Android</li><li><b>Devices:</b> Android phone (2,375), iPhone (475), web player (46)</li></ul>", "note": "<p>The three hour commute on Caltrain from Sunnyvale to SF was brutal, but the Aspen Institute fellowship was so worth it. I would listen to spa music for the entire journey, working on policy projects and reading, then make the 25 minute walk to my apartment. Intense days needed the calm to balance out.</p>", "highlights": ["2,929 plays · 120 hours · 600 songs in under 3 months, ~73% of them spa / sleep / relaxation tracks from 46 different \"calm\" artists", "The commute is visible: listening peaks at 7am and 8am and again at 5–7pm Pacific. At 6–7am, 85% of what played was calm music", "92% of plays were on weekdays"]}, {"id": "seat-9", "label": "SEAT 9", "name": "Maren Voss", "title": "the Conductor", "sprite": "conductor", "accent": "#e8c050", "era": "March → December 2021", "instrument": "The baton", "meta": {"Era": "March → December 2021", "Instrument": "The baton. She doesn't play one instrument anymore. She plays all of them.", "Familiar": "<i>Pebble</i> (inherited from Juno) on the windowsill, an iPhone in her pocket, and a whole house that sings when she walks in", "Alignment": "Restless, reflective, finally answering the call"}, "moods": [["Melancholy", 4], ["Theatrical", 4], ["Empowering", 4], ["Playful", 3], ["Angsty", 3]], "story": [{"h": "Who she is in class", "html": "<p>Maren is the ninth student in Room 2014, and the first one to stand at the front of it. Everyone who comes after her plays under her baton. When she walks in, she doesn't take a seat. She picks up the baton the director left on the stand. Somehow, nobody objects. She knows everyone's parts, because she used to <i>be</i> everyone.</p>"}, {"h": "Her life outside class", "html": "<p>All through 2021, Maren hears a voice. It's faint, high and wordless, coming from somewhere north, and it won't stop calling. She tries to ignore it. Then, in late June, she stops ignoring it and goes looking. <i>Into the Unknown.</i> <i>Show Yourself.</i> She plays the second one 49 times.</p><p>The journey north turns into a journey <i>back</i>. Along the way she keeps stumbling into her old lives: Pia's buried-city record, Riley's pop-punk, Nova's trance, Camila's whole album, Juno's hologram crew. She plays them all again, but differently, like someone re-reading their old diaries and finally understanding them. New sounds slip in too: glitchy, heavy electronic music, melodic bass drops that feel like crying on a dancefloor, and an animated series about two sisters on opposite sides of a war, whose theme she plays <i>eleven times</i> in one day.</p><p>By December she isn't journeying anymore. She's <i>rehearsing</i>. She gathers every past self into the band room and teaches them one piece they can all play together. Some days that runs 100+ songs. One day it runs 142.</p><p>The voice, it turns out, was her own.</p>"}, {"h": "Why this music", "html": "<p>This era is a greatest-hits reunion with a new edge. The nostalgia albums are the spine; the melodic bass, glitch and cinematic pop are the growth. Songs about answering a call, facing yourself and becoming the thing you were searching for. Melancholy and empowerment are its top two moods, neck and neck, and that's what integration sounds like.</p>"}, {"h": "How her chapter ends", "html": "<p>On the last rehearsal of December 2021, Maren raises the baton and every student plays at once: the drum, the sax, the trumpet, the guitar, the piano, the keytar, the bass, the chimes. It sounds like nothing any of them could have made alone. Then she sets the baton down, turns off the lights, and leaves the door open, because there are more years down the hall.</p>"}], "data": "<ul><li><b>2,911 plays · 161 hours · 1,010 songs · 556 artists</b>, the widest range of the first nine seats</li><li><b>The call:</b> <i>Show Yourself</i> (Idina Menzel), <b>49 plays</b>, the era's #1 song. First heard <b>June 25, 2021</b>. <i>Into the Unknown</i> (27)</li><li><b>The reunion (top albums are all callbacks):</b> All Time Low's <i>Nothing Personal</i> (124), Bastille's <i>Bad Blood</i> (108, Pia's album), +44 (100), <i>Camila</i> (89), K/DA's <i>ALL OUT</i> (87, Juno's album), Above &amp; Beyond's <i>Common Ground</i> (85, Nova's sound)</li><li><b>New edge:</b> ILLENIUM (<i>Story Of My Life</i> 39, <i>In Your Arms</i> 35), The Glitch Mob <i>Chemicals</i> (36, new this era), Robin Schulz <i>One More Time</i> (33, also new)</li><li><b>The war between sisters:</b> Imagine Dragons' <i>Enemy</i> (from <i>Arcane</i>) first appears <b>Dec 14, 2021</b>, and was played <b>11 times on Dec 18</b></li><li><b>The rehearsal:</b> December 2021 = <b>707 plays</b>, the biggest month since the Spa Monk's commute. The busiest day was <b>Dec 8, 2021 (142 songs)</b></li><li><b>Most weekend listening of any seat:</b> 40%</li><li><b>Devices:</b> iPhone (2,330), Nest Audio (367), Windows PC (138), Google Home (45), Chromecast (28)</li></ul>", "note": "<p>Coming soon!</p>", "highlights": ["2,911 plays · 161 hours · 1,010 songs · 556 artists, the widest range of the first nine seats", "The call: Show Yourself (Idina Menzel), 49 plays, the era's #1 song. First heard June 25, 2021. Into the Unknown (27)", "The reunion (top albums are all callbacks): All Time Low's Nothing Personal (124), Bastille's Bad Blood (108, Pia's album), +44 (100), Camila (89), K/DA's ALL OUT (87, Juno's album), Above & Beyond's Common Ground (85, Nova's sound)"]}, {"id": "seat-10", "label": "SEAT 10", "name": "Tess Calloway", "title": "the Free Runner", "sprite": "freeRunner", "accent": "#e0303a", "era": "January → March 2022", "instrument": "Marching snare", "meta": {"Era": "January → March 2022", "Instrument": "Marching snare, percussion section (she keeps time for everyone, mostly by sprinting)", "Familiar": "<i>Old Faithful</i>, the silver laptop she handed back when she left her old guild and got back on her first day home. It still has her stickers on it.", "Alignment": "Restless, brave, heart wide open"}, "moods": [["Dreamy", 4], ["Euphoric", 3], ["Epic", 3], ["Dark", 2], ["Nostalgic", 2]], "story": [{"h": "Who she is in class", "html": "<p>Tess comes in the side door at a dead run, slides into the percussion section and starts the snare roll before she's even sat down. She's back. Everyone can tell she's been somewhere, and everyone can tell she missed this. She plays like there's a clock running that nobody else can see.</p>"}, {"h": "Her life outside class", "html": "<p>Tess is a free runner, a courier who crosses the city by rooftop, wall and rail, never touching the street. Years ago she left her old guild for other cities. This winter she came home to it, picked up her old route, and found that it still fit like a glove.</p><p>The return comes with pressure. She feels it in her shoulders like a weight she's carrying for everyone, and she runs to music that admits it: <i>Surface Pressure</i>, <i>This Is My Time</i>, <i>I'm Ready</i>. She runs to animated-series anthems about sisters on opposite sides of a war, and to the soundtrack of a game about a runner who won't be told where she can go.</p><p>Somewhere along the route, she finally listens to a song the navigator once skipped on the ship's speaker. <i>I'll Find You.</i> She plays it all winter.</p><p>That winter her heart is wide open too, wider than it has ever been. She's learning that a song can have more than one harmony line, and that's all anyone in the band room needs to know.</p>"}, {"h": "Why this music", "html": "<p>Run-and-jump music: game soundtracks, glitchy melodic dubstep, animated-series anthems built on pressure and release. It's the sound of someone moving fast through a familiar city and seeing it with new eyes.</p>"}, {"h": "How her chapter ends", "html": "<p>In spring Tess stops running long enough to look around, and the whole room is shimmering. She hands the snare to the next student, who walks in wearing glitter (Seat 11).</p>"}], "data": "<ul><li><b>760 plays · 43 hours · 254 songs · 96 artists</b></li><li><b>Pressure anthems:</b> <i>Surface Pressure</i> (Encanto, 34, played 5× on Jan 5), <i>Enemy</i> (Arcane, 28), <i>Playground</i> (Arcane, 24), <i>This Is My Time</i> (Lecrae, 22), <i>I'm Ready</i> (Miles Morales, 19)</li><li><b>Runner's soundtrack:</b> <i>Catalyst</i> from <i>Mirror's Edge Catalyst</i> (19). Slushii's <i>Dream III</i> (63 plays)</li><li><b>The navigator's song:</b> Lecrae's <i>I'll Find You</i> was one of the songs voice-skipped on the shared speaker on <b>March 3, 2019</b>. It comes back on <b>Jan 14, 2022</b> and gets 24 plays</li><li><b>Old Faithful:</b> a Mac is the #1 device for the first time ever (383 of 760 plays)</li><li><b>Most repeated:</b> Julia Michaels' <i>In This Place</i>, 7× on March 24, 2022</li><li><b>Devices:</b> Mac (383), iPhone (251), Windows PC (85), Nest Audio (41)</li></ul>", "note": "<p>Coming soon!</p>", "highlights": ["760 plays · 43 hours · 254 songs · 96 artists", "Pressure anthems: Surface Pressure (Encanto, 34, played 5× on Jan 5), Enemy (Arcane, 28), Playground (Arcane, 24), This Is My Time (Lecrae, 22), I'm Ready (Miles Morales, 19)", "Runner's soundtrack: Catalyst from Mirror's Edge Catalyst (19). Slushii's Dream III (63 plays)"]}, {"id": "seat-11", "label": "SEAT 11", "name": "Roxy Lumen", "title": "the Spotlight", "sprite": "spotlight", "accent": "#b48ae8", "era": "April → November 2022", "instrument": "Electric violin with a rhinestone strap", "meta": {"Era": "April → November 2022", "Instrument": "Electric violin with a rhinestone strap, string section (front row, obviously)", "Familiar": "a hand-me-down Windows tablet that came with the new apartment and became her study desk, and her phone, which is mostly used for selfies with the violin", "Alignment": "Glitter-forward, flirtatious, secretly studying very hard"}, "moods": [["Party", 5], ["Flirty", 4], ["Dreamy", 3], ["Empowering", 2], ["Dark", 2]], "story": [{"h": "Who she is in class", "html": "<p>Roxy is impossible to miss: front row of the strings, sequins on a Tuesday, an electric violin that glows pink when she bows it hard. She plays everything a little sweeter and a little dirtier than written. Under her chair is a beat-up saxophone case with STELLA written on it in marker. She says she found it. She did not find it.</p>"}, {"h": "Her life outside class", "html": "<p>Roxy's year is a highlight reel of new things. She has a new heart rhythm, with more than one name on her dance card for a season, and she learns that love isn't a solo instrument. At the end of April she packs up her whole life and moves across town. The old workshop laptop goes back in its drawer, and a hand-me-down tablet in the new apartment becomes her desk. A week later she walks through the gates of the Guild Academy, where people learn to build and run the kingdom's great trading houses. She's the only one in her cohort with glitter on her textbooks.</p><p>By June the first term has her by the collar. One day she sits down at that tablet at dawn, puts on quiet piano and doesn't get up until evening: more than three hundred songs, none of them twice.</p><p>Her soundtrack is all sparkle with a bruise underneath: the Swedish singer Stella once loved, back with a new record about how nobody dies from love, plus a pop princess who's all ice and armor, and Billie whispering that she's happier than ever. And every few weeks a cartoon song about every kind of troll singing together, which she plays more than she'd admit.</p>"}, {"h": "Why this music", "html": "<p>Big, glossy, slightly dangerous pop: dance-floor songs about confidence, heartbreak and being <i>too much</i>. For a year of reinvention (new heart, new home, new school) it's the right armor: shiny on the outside, honest underneath.</p>"}, {"h": "How her chapter ends", "html": "<p>By December the glitter has started to settle. Roxy takes off the rhinestone strap, picks up something much quieter, and passes the front row to someone who's about to need all the calm she can find (Seat 12). She leaves Stella's sax case right where it was.</p>"}], "data": "<ul><li><b>2,631 plays · 140 hours · 998 songs · 601 artists</b></li><li><b>Stella's singer is back:</b> Tove Lo has 213 plays. <i>No One Dies From Love</i> is the era's #1 song (60), plus <i>Sweettalk my Heart</i> (40) and <i>sadder badder cooler</i> (40)</li><li><b>Ice and armor:</b> Kim Petras debuts with <b>227 plays</b>. <i>Clarity</i> (134), <i>Icy</i> (39), <i>Broken</i> (31)</li><li><b>Billie whispering:</b> <i>Happier Than Ever</i> (143 plays), <i>Therefore I Am</i> (35)</li><li><b>Everybody sing:</b> <i>Just Sing</i> (Trolls World Tour), 47 plays, first heard <b>Apr 4, 2022</b></li><li><b>Moving day:</b> the Mac from the old workplace plays its last song of the era on <b>Apr 29, 2022</b>. After a quiet gap, a Windows PC appears on <b>May 5</b></li><li><b>First-term crunch:</b> <b>June 8, 2022</b>, 321 songs in one day, nearly all quiet piano and no song played twice, from midnight to 8pm UTC on the Windows PC. It's the second-biggest day in twelve years</li><li><b>Most party/flirty era in the class:</b> party and flirty are its top two moods</li><li><b>Devices:</b> iPhone (1,582), Windows PC (718, 535 of them in June), Mac (326)</li></ul>", "note": "<p>Coming soon!</p>", "highlights": ["2,631 plays · 140 hours · 998 songs · 601 artists", "Stella's singer is back: Tove Lo has 213 plays. No One Dies From Love is the era's #1 song (60), plus Sweettalk my Heart (40) and sadder badder cooler (40)", "Ice and armor: Kim Petras debuts with 227 plays. Clarity (134), Icy (39), Broken (31)"]}, {"id": "seat-12", "label": "SEAT 12", "name": "Hazel Bloom", "title": "the Nest Builder", "sprite": "nestBuilder", "accent": "#5c8a5a", "era": "December 2022 → December 2023", "instrument": "Wooden flute", "meta": {"Era": "December 2022 → December 2023", "Instrument": "Wooden flute, woodwinds (breathy, slow, she plays every rest like it matters)", "Familiar": "a hand-me-down Linux workstation at the Academy that only she can make work, and her phone, which now has a white-noise app on the home screen", "Alignment": "Grounded, tender, quietly overjoyed"}, "moods": [["Serene", 5], ["Dreamy", 5], ["Tender", 3], ["Nostalgic", 2], ["Melancholy", 2]], "story": [{"h": "Who she is in class", "html": "<p>Hazel moves the flute stand closer to the window and plays with her eyes closed. She brings tea. She brings a cushion for her chair. Halfway through the year, she starts bringing two cushions. She's still sharp, and still a little sassy when the right pop song comes on, but she has the look of someone protecting something.</p>"}, {"h": "Her life outside class", "html": "<p>Hazel is in her second term (and then her third) at the Guild Academy: cases, ledgers, long nights at the workstation. To keep her head clear she builds a ritual: every morning, a slow playlist of flutes, spa bells and soft singer-songwriters. <i>Rising Sun.</i> <i>Intertwined.</i> <i>Let Light Be Light.</i></p><p>In late spring, she finds out she's carrying a tiny passenger.</p><p>Everything changes speed. The music gets softer and lower, and then it turns into pink noise. Hours and hours of it, the sound of the inside of a seashell, like the inside of a heartbeat. In June, more than half of everything she plays is that hush. She sleeps more than she has in years. She dreams about the navigator's old flight path.</p><p>She still has her Roxy days. One August weekend she plays a very naughty pop song six times in a row, because she is still herself. But mostly she's building a nest, one soft song at a time.</p>"}, {"h": "Why this music", "html": "<p>Flute meditation, singer-songwriters and pink noise: music that lowers your heart rate. For someone in an intense program who just learned she's growing a whole new person, it's both a sedative and a promise.</p>"}, {"h": "How her chapter ends", "html": "<p>By December the nest is ready. Hazel's flute goes back in its case, and the band room gets very, very quiet, waiting for whoever comes next (Seat 13).</p>"}], "data": "<ul><li><b>5,537 plays · 288 hours · 1,578 songs · 934 artists</b>, the biggest era of the whole class</li><li><b>The morning ritual:</b> Heiwa Tribe (<i>Relaxing Spa Vibes</i>, <i>Reiki Flute Meditation</i>) debuts <b>Feb 25, 2023</b>, with 222 plays. Soft indie: <i>Rising Sun</i> (42), <i>Intertwined</i> (36), <i>Let Light Be Light</i> (34)</li><li><b>The hush:</b> pink noise appears in <b>May 2023</b>. In <b>June 2023, 58% of 1,000 plays were pink noise</b></li><li><b>Still herself:</b> <i>Unholy</i> (Sam Smith &amp; Kim Petras), 6× on Aug 12, 2023</li><li><b>Other favorites:</b> <i>Better</i> (Khalid, 41), <i>Flowers</i> (Miley Cyrus, 38), <i>Blue Sky Action</i> (Above &amp; Beyond, 33)</li><li><b>The workstation:</b> a Linux PC appears with 526 plays in 2023</li><li><b>Devices:</b> iPhone (4,571), Linux PC (526), Windows PC (321)</li></ul>", "note": "<p>Coming soon!</p>", "highlights": ["5,537 plays · 288 hours · 1,578 songs · 934 artists, the biggest era of the whole class", "The morning ritual: Heiwa Tribe (Relaxing Spa Vibes, Reiki Flute Meditation) debuts Feb 25, 2023, with 222 plays. Soft indie: Rising Sun (42), Intertwined (36), Let Light Be Light (34)", "The hush: pink noise appears in May 2023. In June 2023, 58% of 1,000 plays were pink noise"]}, {"id": "seat-13", "label": "SEAT 13", "name": "Aurora Kestrel", "title": "the Homecoming Pilot", "sprite": "homecomingPilot", "accent": "#e0a040", "era": "January → May 2024", "instrument": "A music box", "meta": {"Era": "January → May 2024", "Instrument": "A music box, the kind you wind with a key. The smallest instrument in the room.", "Familiar": "her phone, propped on a pillow, playing the old flight path on low", "Alignment": "Nostalgic, nervous, full of light"}, "moods": [["Nostalgic", 5], ["Euphoric", 4], ["Dreamy", 3], ["Uplifting", 2], ["Serene", 2]], "story": [{"h": "Who she is in class", "html": "<p>Aurora sits in Nova's old seat by the window. She doesn't bring a keytar; she brings a music box, and winds it carefully before every rehearsal. The tune it plays is one everyone in the synth section recognizes.</p>"}, {"h": "Her life outside class", "html": "<p>Aurora is waiting. The nest is built and the passenger is almost here. In those last long weeks she does something she hasn't done in six years: she gets out the flight path the navigator sent her, the one that started everything, and plays it again, in order, exactly as written. <i>Northern Soul.</i> <i>Sahara Love.</i> <i>My Own Hymn.</i> <i>Naked.</i> <i>Happiness Amplified.</i></p><p>She wants the first music this little person ever hears, even from the inside, to be the music that made their family.</p><p>Alongside it she finds a new synthwave record that sounds like a sunset in 1986, and a handful of old classical pieces, Elgar and Delibes, the kind of music that makes a waiting room feel like a ballroom.</p><p>Then, in early spring, the band room goes silent for two months. When the music comes back in May, there are three people listening instead of two.</p>"}, {"h": "Why this music", "html": "<p>Trance is the family's founding soundtrack. Playing it again at the edge of becoming parents closes the loop that opened in December 2017. Synthwave and classical make it gentle: nostalgic, glowing, a little cinematic.</p>"}, {"h": "How her chapter ends", "html": "<p>In May, Aurora sets the music box down on the podium, still wound, still playing, and takes the night shift (Seat 14). The baby, now officially a member of the band, gets their own tiny chair.</p>"}], "data": "<ul><li><b>446 plays · 24 hours · 222 songs</b>, a small, intimate era</li><li><b>The flight path, replayed:</b> Above &amp; Beyond's <i>Common Ground</i>, 70 plays. <i>My Own Hymn</i> (10), <i>Naked</i> (10), <i>Northern Soul</i> (9), <i>Sahara Love</i> (9), <i>Happiness Amplified</i> (7), all songs from Nova's 2018 route</li><li><b>In order, as written:</b> under 1% shuffle, the lowest of any era (Nova's was 8%)</li><li><b>New glow:</b> Brothertiger debuts (76 plays: <i>Be True</i>, <i>Tangerine</i>, <i>Dancer on the Water</i>)</li><li><b>Waiting-room classical:</b> London Symphony Orchestra, Delibes and Elgar all appear for the first time</li><li><b>The silence:</b> 8 plays in March 2024 (the last on Mar 4), <b>none in April</b>, back on May 6</li><li><b>Devices:</b> iPhone (439)</li></ul>", "note": "<p>Coming soon!</p>", "highlights": ["446 plays · 24 hours · 222 songs, a small, intimate era", "The flight path, replayed: Above & Beyond's Common Ground, 70 plays. My Own Hymn (10), Naked (10), Northern Soul (9), Sahara Love (9), Happiness Amplified (7), all songs from Nova's 2018 route", "In order, as written: under 1% shuffle, the lowest of any era (Nova's was 8%)"]}, {"id": "seat-14", "label": "SEAT 14", "name": "Thea Moonfield", "title": "the Night Watch", "sprite": "nightWatch", "accent": "#5a6aa8", "era": "June 2024 → May 2025", "instrument": "Harp", "meta": {"Era": "June 2024 → May 2025", "Instrument": "Harp, played very softly, mostly between 3 and 5am", "Familiar": "her phone on night mode at 5% brightness, and a big living-room TV that learned to play Christmas music on its own", "Alignment": "Exhausted, devoted, secretly having the time of her life"}, "moods": [["Serene", 5], ["Nostalgic", 3], ["Dreamy", 3], ["Cozy", 3], ["Tender", 2]], "story": [{"h": "Who she is in class", "html": "<p>Thea plays harp in the back corner with a baby monitor clipped to the music stand. She has a cup of coffee she's reheated four times. She plays beautifully, then falls asleep for exactly eleven minutes, then wakes up and plays beautifully again. Nobody mentions it.</p>"}, {"h": "Her life outside class", "html": "<p>Thea keeps the night watch. Somewhere in the house is the smallest navigator in the world, and someone has to be awake while the stars go by. So she builds the night a soundtrack: pink noise for the baby, and for herself, synthwave and old game music, the kind that sounds like a spaceship cruising through a quiet galaxy. <i>Cosmic Cartographer.</i> <i>There Came an Echo.</i> One track, <i>Outside the Realm</i>, becomes her watch-song, the one she puts on when it's 4am and she needs to feel like a captain.</p><p>By winter the house fills up with Christmas piano, and on Christmas Day it plays from morning to night. By spring the baby has opinions, and the first sing-along songs sneak into the queue: <i>Raffi</i>, <i>The Happy Song</i> five times in one day. In February she plays <i>Defying Gravity</i> four times in one day, because some days call for it.</p>"}, {"h": "Why this music", "html": "<p>Night-watch music needs to be soft enough to keep a baby asleep and interesting enough to keep a parent awake. Ambient synthwave, game scores and pink noise do both. They're cozy, spacious and a little heroic.</p>"}, {"h": "How her chapter ends", "html": "<p>In late spring 2025 the night watches get shorter. The baby sleeps through, then starts <i>walking</i>, and one summer morning toddles into the band room and grabs the aux cable (Seat 15).</p>"}], "data": "<ul><li><b>2,820 plays · 124 hours · 1,453 songs · 990 artists</b>, an enormous, gentle long tail</li><li><b>The watch-song:</b> <i>Outside the Realm</i> (Big Giant Circles), <b>56 plays</b>. The next most-played song has 9</li><li><b>Spaceship music:</b> Plastic Patina's <i>Cosmic Cartographer</i> (57), Big Giant Circles' <i>There Came an Echo</i> (64), Brothertiger (44). Pink noise is the biggest genre (444 plays)</li><li><b>Christmas Day 2024:</b> 97 songs. December's music is 51% holiday</li><li><b>First sing-alongs:</b> Raffi debuts. <i>The Happy Song</i>, 5× on Apr 24, 2025</li><li><b>Some days call for it:</b> <i>Defying Gravity</i>, 4× on Feb 13, 2025</li><li><b>Busiest day:</b> Feb 12, 2025 (102)</li><li><b>Devices:</b> iPhone (2,417), Linux PC (233), Samsung TV (158)</li></ul>", "note": "<p>Coming soon!</p>", "highlights": ["2,820 plays · 124 hours · 1,453 songs · 990 artists, an enormous, gentle long tail", "The watch-song: Outside the Realm (Big Giant Circles), 56 plays. The next most-played song has 9", "Spaceship music: Plastic Patina's Cosmic Cartographer (57), Big Giant Circles' There Came an Echo (64), Brothertiger (44). Pink noise is the biggest genre (444 plays)"]}, {"id": "seat-15", "label": "SEAT 15", "name": "Bea Calder", "title": "the Roadie", "sprite": "roadie", "accent": "#4a7ac8", "era": "August 2025 → June 2026", "instrument": "Triangle", "meta": {"Era": "August 2025 → June 2026", "Instrument": "Triangle, when she's allowed. Mostly she carries everyone else's instruments.", "Familiar": "her phone, which no longer belongs to her, and the car speaker, which plays Bluey whether or not anyone asked", "Alignment": "Devoted, outnumbered, laughing"}, "moods": [["Silly", 5], ["Cozy", 4], ["Playful", 4], ["Nostalgic", 2], ["Serene", 1]], "story": [{"h": "Who she is in class", "html": "<p>Bea used to be a musician. Now she's a roadie for the tiniest headliner in the world. She arrives with a diaper bag, a toy xylophone, three snack cups and a stuffed dog, and sets up a stage for someone else before sitting down at the triangle. She plays it with enormous dignity.</p>"}, {"h": "Her life outside class", "html": "<p>Bea's life has a new navigator. <b>Baby Navigator</b> (see below) has discovered that the aux cable controls the universe, and has taken it.</p><p>Seven years ago, the first navigator took over the speaker for a year and a half. Now it's happening again, and this time the playlist is a cartoon family of dogs from Brisbane. <i>Sleepytime.</i> <i>Curry Quest.</i> <i>Flat Pack.</i> <i>Puppets.</i> The orchestral album, every track, again. Then Elmo. Then a storyteller reading <i>Toy Story</i> and <i>Cars</i> in the car on repeat. Then a spider-hero song eleven times in one day.</p><p>Bea doesn't fight it. She learns every word. She cries at <i>Sleepytime</i> (everyone cries at <i>Sleepytime</i>). At Christmas she sneaks in a rock-opera Christmas album for herself. By spring she's carrying a second tiny passenger, and listening to podcasts about how to tell a toddler they're about to be a big sibling.</p>"}, {"h": "Why this music", "html": "<p>When you're the parent of a toddler, your soundtrack is theirs. The surprise is how good it is. Bluey's music is genuinely beautiful: orchestral, tender, written for grown-ups as much as kids. It's silly, cozy and nostalgic all at once.</p>"}, {"h": "How her chapter ends", "html": "<p>In July 2026, Bea puts down the triangle, picks up a very small bundle, and hands the night shift to the rainstick (Seat 16). Baby Navigator does not give back the aux.</p>"}], "data": "<ul><li><b>2,879 plays · 170 hours · 827 songs</b></li><li><b>The aux is gone:</b> kids &amp; family music is <b>1,839 plays (64%)</b>. Bluey has 992, including the orchestral album <i>Up Here</i> (724). First Bluey play: <b>May 29, 2025</b></li><li><b>Top songs:</b> <i>Sleepytime</i> (71), <i>Curry Quest</i> (63), <i>Ice Cream</i> (56), <i>Puppets</i> (56), <i>Flat Pack</i> (54)</li><li><b>April 2026:</b> 952 plays, 569 of them Bluey. Busiest day <b>Apr 10, 2026</b> (129)</li><li><b>Spider-hero day:</b> <i>Time to Spidey Save the Day</i>, <b>11× on Apr 4, 2026</b></li><li><b>Road trips:</b> <i>Toy Story</i> and <i>Cars</i> read-alongs (46 and 42). <i>Cars</i> 8× on Feb 12, 2026</li><li><b>Her one indulgence:</b> Trans-Siberian Orchestra's <i>The Lost Christmas Eve</i> (82)</li><li><b>Big-sibling prep:</b> a parenting podcast episode on preparing a child for a new sibling, <b>May 4, 2026</b> (from the video history file)</li><li><b>Devices:</b> iPhone (2,370), car / other (385), Mac (88)</li></ul>", "note": "<p>Coming soon!</p>", "highlights": ["2,879 plays · 170 hours · 827 songs", "The aux is gone: kids & family music is 1,839 plays (64%). Bluey has 992, including the orchestral album Up Here (724). First Bluey play: May 29, 2025", "Top songs: Sleepytime (71), Curry Quest (63), Ice Cream (56), Puppets (56), Flat Pack (54)"]}, {"id": "seat-16", "label": "SEAT 16", "name": "Ivy Calder", "title": "the Rainstick", "sprite": "rainstick", "accent": "#8a5a9a", "era": "July → December 2026", "instrument": "Rainstick", "meta": {"Era": "July → December 2026", "Instrument": "Rainstick. You tip it over and it makes the sound of rain for as long as you need.", "Familiar": "a sound loop that never fades, and a phone that's been on \"do not disturb\" since July", "Alignment": "Doubly outnumbered, deeply calm, running on love and brown noise"}, "moods": [["Serene", 5], ["Silly", 4], ["Playful", 3], ["Cozy", 2], ["Nostalgic", 2]], "story": [{"h": "Who she is in class", "html": "<p>Ivy sits closest to the door with a rainstick across her lap and a baby carrier on her chest. She tips the rainstick slowly, endlessly, and the whole band room hushes. Baby Navigator sits on the floor beside her, still holding the aux cable, now teaching <i>Baby Shark</i> to a very small audience.</p>"}, {"h": "Her life outside class", "html": "<p>In late July, <b>the Newest Recruit</b> arrives. For one week the house runs on a single sound: a brown-noise loop, deep and steady like rain on a roof. Ivy plays it hundreds of times a day. It never fades out, and that's the point.</p><p>Then the days come back, and they're loud again. Baby Navigator's playlist expands: <i>Baby Shark</i>, <i>Chug Like a Train</i>, <i>Here We Go Looby Loo</i>, <i>Woody's Roundup</i>, and the spider-hero song again, of course. Ivy has her own small rebellions: a robot-duo love song, a bluesy road song, a synthwave record about cold deserts and coming home.</p><p>Every night, after both small people are asleep, she tips the rainstick one more time and sits in the sound for a minute. Then she goes to sleep too.</p>"}, {"h": "Why this music", "html": "<p>Brown noise is the sound of shelter. In a house with a newborn it's a tool, a blanket and a prayer. Around it is the joyful chaos of a toddler's playlist, and just a few songs that are still Ivy's.</p>"}, {"h": "How her chapter ends", "html": "<p>It doesn't end. As of December 2026 Ivy is still in her seat, rainstick in hand, with two tiny band members beside her and the door to next year standing open.</p>"}], "data": "<ul><li><b>2,565 plays · 115 hours · 565 songs</b> in six months</li><li><b>The loop:</b> <i>Brown Noise Therapy Loop For Sleeping (Loopable no fade)</i>, <b>816 plays</b>, first heard <b>July 24, 2026</b>, when it played <b>335 times in one day</b>, the busiest day in all twelve years</li><li><b>July 2026:</b> 1,325 plays, the biggest month since the Spa Monk's February 2020</li><li><b>Baby Navigator's picks:</b> <i>Baby Shark</i> (38), <i>Chug Like a Train!</i> (32), <i>Here We Go Looby Loo</i> (30), <i>Woody's Roundup</i> (26), <i>Time to Spidey Save the Day</i> (26)</li><li><b>Still hers:</b> <i>Something About Us</i> (Daft Punk, 25), <i>Ride</i> (ZZ Ward, 26), Comet 1993's <i>Cold Desert</i> (64 plays, including <i>There's No Place Like Home</i>)</li><li><b>Devices:</b> iPhone (1,521), sound machine / other (1,027)</li></ul>", "note": "<p>Coming soon!</p>", "highlights": ["2,565 plays · 115 hours · 565 songs in six months", "The loop: Brown Noise Therapy Loop For Sleeping (Loopable no fade), 816 plays, first heard July 24, 2026, when it played 335 times in one day, the busiest day in all twelve years", "July 2026: 1,325 plays, the biggest month since the Spa Monk's February 2020"]}, {"id": "junior-1", "label": "JUNIOR MEMBER", "name": "Baby Navigator", "title": "Keeper of the Aux", "sprite": "babyNavigator", "accent": "#4a90d8", "era": "born spring 2024 · took the aux cable in summer 2025", "instrument": "Toy xylophone", "meta": {"Joined": "born spring 2024 · took the aux cable in summer 2025", "Instrument": "Toy xylophone (and the aux cable, which is not negotiable)", "Familiar": "a stuffed blue heeler named after a cartoon dog"}, "moods": [["Silly", 5], ["Playful", 5], ["Cozy", 4]], "story": [{"h": "Who they are in class", "html": "<p>The youngest navigator. They sit on the podium steps beside the Conductor, holding the aux cable with both hands. They decide what the band plays next, and they choose Bluey.</p>"}], "data": "<ul><li><b>Bluey: 1,178 plays</b> since May 29, 2025, the most-played artist in the entire twelve-year history</li><li><b>Elmo (265), Raffi (106), Mickey Mouse (80), Blippi (69)</b></li><li><b>Favorite:</b> <i>Sleepytime</i> (Bluey)</li></ul>", "note": "<p>Coming soon!</p>", "highlights": ["Bluey: 1,178 plays since May 29, 2025, the most-played artist in the entire twelve-year history", "Elmo (265), Raffi (106), Mickey Mouse (80), Blippi (69)", "Favorite: Sleepytime (Bluey)"]}, {"id": "junior-2", "label": "JUNIOR MEMBER", "name": "The Newest Recruit", "title": "Little Rain", "sprite": "newestRecruit", "accent": "#a8c8e8", "era": "July 2026", "instrument": "Rattle", "meta": {"Joined": "July 2026", "Instrument": "Rattle (first chair, by default)", "Familiar": "the brown-noise loop"}, "moods": [["Serene", 5], ["Cozy", 4], ["Tender", 4]], "story": [{"h": "Who they are in class", "html": "<p>The newest member of Room 2014. Mostly asleep in a bassinet next to the rainstick, occasionally contributing a rattle solo.</p>"}], "data": "<ul><li><b>Arrived:</b> late July 2026</li><li><b>Theme song:</b> <i>Brown Noise Therapy Loop For Sleeping</i>, 816 plays, 335 on July 24 alone</li></ul>", "note": "<p>Coming soon!</p>", "highlights": ["Arrived: late July 2026", "Theme song: Brown Noise Therapy Loop For Sleeping, 816 plays, 335 on July 24 alone"]}];
+const LAYOUT = {"seat-9": {"x": 50, "y": 93, "z": 1.15}, "seat-5": {"x": 30.48, "y": 80.66, "z": 1}, "seat-12": {"x": 37.94, "y": 68.79, "z": 1}, "seat-2": {"x": 50.0, "y": 64.25, "z": 1}, "seat-11": {"x": 62.06, "y": 68.79, "z": 1}, "seat-14": {"x": 69.52, "y": 80.66, "z": 1}, "seat-3": {"x": 18.16, "y": 76.03, "z": 1}, "seat-6": {"x": 27.08, "y": 59.75, "z": 1}, "interlude": {"x": 41.67, "y": 50.47, "z": 1}, "seat-13": {"x": 58.33, "y": 50.47, "z": 1}, "seat-7": {"x": 72.92, "y": 59.75, "z": 1}, "seat-4": {"x": 81.84, "y": 76.03, "z": 1}, "seat-1": {"x": 5.83, "y": 71.39, "z": 1}, "seat-10": {"x": 22.7, "y": 44.52, "z": 1}, "seat-8": {"x": 50.0, "y": 34.25, "z": 1}, "seat-15": {"x": 77.3, "y": 44.52, "z": 1}, "seat-16": {"x": 94.17, "y": 71.39, "z": 1}, "junior-1": {"x": 41, "y": 96, "z": 0.8}, "junior-2": {"x": 88.17, "y": 78.39, "z": 0.8}};
+const byId = Object.fromEntries(PEOPLE.map(p=>[p.id,p]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let tick = 0;
+
+function paint(cv, key, px, frame=0){
+  const s = window.SPRITES[key]; if(!s) return;
+  const cx = cv.getContext('2d'), f = s.frames[frame % s.frames.length];
+  cv.width = 24*px; cv.height = 32*px; cx.clearRect(0,0,cv.width,cv.height);
+  f.forEach((row,y)=>[...row].forEach((c,x)=>{ if(c!=='.'){ cx.fillStyle=s.palette[c]; cx.fillRect(x*px,y*px,px,px);} }));
+}
+const esc = s => s.replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const short = p => p.name.split(' ')[0] === 'The' ? p.name.replace(/^The /,'') : p.name.split(' ')[0];
+const tag = p => p.id.startsWith('seat-') ? p.id.slice(5) + ' · ' + short(p) : short(p);
+
+/* ── orchestra view ── */
+const stage = document.getElementById('stage'), tip = document.getElementById('tip');
+const figs = [];
+PEOPLE.forEach(p=>{
+  const pos = LAYOUT[p.id]; if(!pos) return;
+  const b = document.createElement('button');
+  b.className = 'fig' + (p.id.startsWith('junior') ? ' small' : '') + (p.id === 'seat-9' ? ' podium' : '');
+  b.style.left = pos.x + '%'; b.style.top = pos.y + '%'; b.style.setProperty('--c', p.accent);
+  b.setAttribute('aria-label', `${p.label}: ${p.name}${p.title ? ', ' + p.title : ''}. ${p.era}. Open page.`);
+  b.setAttribute('aria-describedby', 'tip');
+  b.innerHTML = `<canvas></canvas><span class="plate">${esc(tag(p))}</span>`;
+  b.onclick = () => location.hash = '#/' + p.id;
+  b.onmouseenter = b.onfocus = () => showTip(p, b);
+  b.onmouseleave = b.onblur = () => tip.hidden = true;
+  stage.appendChild(b); figs.push([b.querySelector('canvas'), p]);
+});
+function showTip(p, el){
+  tip.style.setProperty('--c', p.accent);
+  tip.innerHTML = `<div class="s">${p.label}</div><h3>${esc(p.name)}</h3>${p.title ? `<div class="t">“${esc(p.title)}”</div>` : ''}
+    <div class="m">${esc(p.era)}${p.instrument ? ' · ' + esc(p.instrument) : ''}</div>
+    <ul>${p.highlights.map(h=>`<li>${esc(h)}</li>`).join('')}</ul><div class="go">▶ click to open page</div>`;
+  tip.hidden = false;
+  const sr = stage.getBoundingClientRect(), r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = r.left - sr.left + r.width/2 - tw/2, y = r.top - sr.top - th - 8;
+  if (y < 0) y = r.bottom - sr.top + 8;
+  tip.style.left = Math.max(0, Math.min(sr.width - tw, x)) + 'px'; tip.style.top = y + 'px';
+}
+document.getElementById('roll').innerHTML = PEOPLE.map(p=>
+  `<a href="#/${p.id}" style="--c:${p.accent}">${esc(p.name)} <span>· ${esc(p.era)}</span></a>`).join('');
+
+/* ── character pages ── */
+const room = document.getElementById('room'), card = document.getElementById('card');
+PEOPLE.forEach(p=>{
+  const b = document.createElement('button'); b.className='desk'; b.dataset.id = p.id;
+  b.setAttribute('aria-label', p.name); b.innerHTML = `<canvas></canvas><span>${p.id.startsWith('seat-') ? p.id.slice(5) : p.id==='interlude' ? '—' : 'jr'}</span>`;
+  b.onclick = () => location.hash = '#/' + p.id;
+  room.appendChild(b); paint(b.querySelector('canvas'), p.sprite, 2);
+});
+const SCENE_NAME = { stars:"Nova's starfield", ember:'the city at sunset', dawn:'the same rooftops, a winter dawn', skate:'the skate park',
+  western:'the frontier at dusk', train:'the Silver Rail', home:"Pebble's room", spotlight:'the spotlight', forest:'the nest in the pines', nursery:'the nursery' };
+function sceneLine(p){ const sc=SCENE[p.id]; if(!sc) return '';
+  const others=PEOPLE.filter(q=>q.id!==p.id && SCENE[q.id]===sc).map(q=>esc(q.name.replace(/^The /,'the ')));
+  return `<div class="scene">🖼 Backdrop: <b>${SCENE_NAME[sc]}</b>${others.length ? ' · shared with ' + others.join(', ').replace(/, ([^,]*)$/, ' and $1') : ''}</div>`; }
+function showPerson(id){
+  const i = PEOPLE.findIndex(p=>p.id===id), p = PEOPLE[i]; if(!p) return route('#/orchestra');
+  document.documentElement.style.setProperty('--accent', p.accent);
+  [...room.children].forEach(b=>b.setAttribute('aria-pressed', b.dataset.id===id));
+  const meta = Object.entries(p.meta).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
+  const moods = p.moods.map(([k,n])=>`<div>${k} <span class="p" aria-label="${n} of 5">${'■'.repeat(n)}${'□'.repeat(5-n)}</span></div>`).join('');
+  const story = p.story.map(x=>`<section><h3>${x.h}</h3>${x.html}</section>`).join('');
+  const prev = PEOPLE[(i-1+PEOPLE.length)%PEOPLE.length], next = PEOPLE[(i+1)%PEOPLE.length];
+  card.innerHTML = `
+    <a class="back" href="#/orchestra">← back to the whole class</a>
+    <div class="top"><canvas id="big"></canvas>
+      <div><div class="seat">${p.label}</div><h2>${esc(p.name)}</h2>${p.title ? `<div class="sub">"${esc(p.title)}"</div>` : ''}
+        <dl>${meta}</dl><div class="moods">${moods}</div>${sceneLine(p)}</div></div>
+    <div class="story">${story}</div>
+    ${p.data ? `<button class="reveal-btn" aria-expanded="false" aria-controls="reveal">🔍 Reveal the data that made it fit</button>
+    <div class="reveal" id="reveal">
+      <div><h3>The data that made it fit</h3>${p.data}</div>
+      <aside class="note"><h3>✍️ Annotation</h3>${p.note || '<p class="empty">Nothing here yet. Add a margin note under “✍️ Annotation” in characters.md and rebuild.</p>'}</aside>
+    </div>` : ''}
+    <div class="pager"><a href="#/${prev.id}">← ${esc(prev.name)}</a><a href="#/${next.id}">${esc(next.name)} →</a></div>`;
+  const btn = card.querySelector('.reveal-btn'), rv = card.querySelector('#reveal');
+  if (btn) btn.onclick = () => { const o = rv.classList.toggle('open'); btn.setAttribute('aria-expanded', o);
+    btn.textContent = o ? '▲ Hide the data' : '🔍 Reveal the data that made it fit'; };
+  paint(document.getElementById('big'), p.sprite, 9, tick);
+}
+
+/* ── routing ── */
+function route(h = location.hash){
+  const id = (h || '#/orchestra').replace('#/','');
+  const orch = id === 'orchestra' || !byId[id];
+  document.getElementById('orchestra').hidden = !orch; document.getElementById('people').hidden = orch;
+  document.getElementById('tab-o').toggleAttribute('aria-current', orch);
+  document.getElementById('tab-p').toggleAttribute('aria-current', !orch);
+  if (orch) { document.getElementById('tab-o').setAttribute('aria-current','page'); figs.forEach(([c,p])=>paint(c,p.sprite,4,tick)); }
+  else { document.getElementById('tab-p').setAttribute('aria-current','page'); showPerson(id); window.scrollTo({top:0}); }
+}
+addEventListener('hashchange', ()=>route()); route();
+
+/* ── animation tick ── */
+if (!reduce) setInterval(()=>{ tick++;
+  if (!document.getElementById('orchestra').hidden) figs.forEach(([c,p],i)=>{ if((i+tick)%3===0) paint(c,p.sprite,4,tick); });
+  else { const big=document.getElementById('big'), id=location.hash.replace('#/',''); if(big&&byId[id]) paint(big, byId[id].sprite, 9, tick); }
+}, 600);
+
+/* ── 8-bit band room (drawn at 1/4 resolution, scaled up pixelated) ── */
+const bg=document.getElementById('room-bg'), bx=bg.getContext('2d');
+let RW=0, RH=0;
+function rect(c,x,y,w,h){ bx.fillStyle=c; bx.fillRect(x|0,y|0,w|0,h|0); }
+function hash(n){ n=Math.sin(n*127.1)*43758.5; return n-Math.floor(n); }
+function drawWindow(x,y,w,h,t,moon){
+  rect('#5a3a22',x-2,y-2,w+4,h+4); rect('#0e1838',x,y,w,h); rect('#16244c',x,y+h*0.6,w,h*0.4);
+  for(let i=0;i<14;i++){ const sx=x+1+hash(i+x)*(w-2), sy=y+1+hash(i*3+y)*(h*0.7);
+    rect((i+t)%5===0?'#6f7699':'#e8e6ff',sx,sy,1,1); }
+  if(moon){ rect('#f4ecd8',x+w-11,y+5,5,5); rect('#f4ecd8',x+w-12,y+6,7,3); rect('#0e1838',x+w-9,y+5,3,3); }
+  rect('#5a3a22',x+w/2-1,y,2,h); rect('#5a3a22',x,y+h/2-1,w,2); rect('#7a5232',x-3,y+h+2,w+6,2);
+}
+function drawStand(x,y){ rect('#1a1030',x+3,y,1,14); rect('#1a1030',x,y-4,8,5); rect('#3a3a52',x+1,y-3,6,3); rect('#1a1030',x+1,y+14,6,1); }
+function drawChair(x,y,c){ rect('#1a1030',x,y,8,1); rect(c,x,y-8,8,7); rect('#1a1030',x,y+1,1,7); rect('#1a1030',x+7,y+1,1,7); }
+function drawRoom(t){
+  const W=RW, H=RH, fy=Math.round(H*0.68);
+  // wall with acoustic panels
+  rect('#2b2050',0,0,W,fy);
+  for(let x=0;x<W;x+=26){ rect('#31265c',x+1,10,24,fy-34); rect('#241a46',x,10,1,fy-34); }
+  rect('#1c1538',0,0,W,4); rect('#3a2a62',0,4,W,2);
+  // pennant string
+  const pc=['#ff3fa4','#ffd23f','#39e0ff','#86ad7f'];
+  for(let x=2,i=0;x<W;x+=10,i++){ rect('#8f97b3',x,7,10,1); for(let k=0;k<4;k++) rect(pc[i%4],x+1+k,8+k,7-2*k,1); }
+  // windows at the edges, posters beside them
+  const ww=40, wh=48;
+  if(W>220){ drawWindow(10,18,ww,wh,t,true); drawWindow(W-10-ww,18,ww,wh,t,false); }
+  if(W>300){
+    // left poster: big pixel eighth note
+    rect('#f4ecd8',60,22,22,28); rect('#ff3fa4',60,22,22,3); rect('#1a1030',68,30,2,13); rect('#1a1030',64,41,6,4); rect('#1a1030',70,30,5,2); rect('#1a1030',73,32,2,3);
+    // right: wall clock
+    const cx=W-72, cy=34; rect('#1a1030',cx-8,cy-8,17,17); rect('#f4ecd8',cx-7,cy-7,15,15); rect('#1a1030',cx,cy-5,1,6); rect('#1a1030',cx,cy,4,1);
+    rect('#ff3fa4',cx+((t%4)<2?-4:3),cy+5,1,1);
+  }
+  // wainscot + cubbies with instrument cases
+  const wy=fy-22; rect('#4a321e',0,wy,W,22); rect('#6b4a2e',0,wy,W,2);
+  const cases=['#ff7a6b','#2bb3a3','#e8c050','#8a5a9a','#5a6aa8','#c0506a','#ff8a2a','#86ad7f'];
+  for(let x=4,i=0;x<W-14;x+=16,i++){ rect('#2a1c10',x,wy+4,14,15); if(hash(i)>0.25){ rect(cases[i%cases.length],x+2,wy+8,10,10); rect('#1a1030',x+6,wy+6,2,2); } }
+  // floor planks
+  rect('#5e3c24',0,fy,W,H-fy);
+  for(let y=fy,r=0;y<H;y+=5,r++){ rect('#4a2e1a',0,y,W,1); for(let x=(r%2)*14;x<W;x+=28) rect('#4a2e1a',x,y,1,5); }
+  rect('#1a1030',0,fy,W,2);
+  // stands and chairs along the back wall, a bass drum and an upright piano in the corners
+  for(let x=W*0.06;x<W*0.94;x+=34){ drawChair(x|0,fy+10,'#3a2a62'); drawStand((x+14)|0,fy+4); }
+  if(W>260){
+    const dx=14, dy=fy+12; rect('#1a1030',dx-1,dy-1,28,28); rect('#e8e6ff',dx,dy,26,26); rect('#c0303a',dx,dy+11,26,4); rect('#ffd23f',dx+10,dy+8,6,10);
+    const px=W-48, py=fy-6; rect('#1a1030',px-1,py-1,38,34); rect('#3a2418',px,py,36,32); rect('#f4ecd8',px+3,py+14,30,5);
+    for(let k=0;k<7;k++) rect('#1a1030',px+5+k*4,py+14,2,3);
+  }
+  // soft dim so the cards stay readable
+  rect('rgba(11,8,32,0.28)',0,0,W,H);
+}
+/* ── per-student backdrops. Students who share a nod in the stories share a scene. ── */
+const SCENE = {
+  'seat-3':'stars','seat-6':'stars','interlude':'stars','seat-13':'stars',     // Nova's sky: Cassidy, the empty keytar chair, Aurora's replay
+  'seat-1':'ember','seat-2':'ember',                                           // Stella plays Pia's album: same city at sunset
+  'seat-10':'dawn',                                                            // same rooftops, a winter dawn, for the free runner
+  'seat-4':'skate','seat-5':'western','seat-8':'train','seat-11':'spotlight','seat-12':'forest',
+  'seat-7':'home','seat-9':'home',                                             // Pebble passes from Juno to Maren
+  'seat-14':'nursery','seat-15':'nursery','seat-16':'nursery','junior-1':'nursery','junior-2':'nursery'
+};
+function circ(c,cx,cy,r){ for(let y=-r;y<=r;y++){ const w=Math.round(Math.sqrt(r*r-y*y)); rect(c,cx-w,cy+y,2*w+1,1);} }
+function sky(cols,y0,y1){ const n=cols.length, bh=(y1-y0)/n;
+  cols.forEach((c,i)=>rect(c,0,y0+i*bh,RW,bh+1));
+  for(let i=1;i<n;i++){ const y=Math.round(y0+i*bh); for(let x=i%2;x<RW;x+=2) rect(cols[i-1],x,y,1,1); } }
+function dim(a=0.28){ rect(`rgba(11,8,32,${a})`,0,0,RW,RH); }
+
+function skyline(p,t){ const W=RW,H=RH, hz=H*0.8;
+  sky(p.sky,0,hz); circ(p.sun,W*0.7|0,H*0.5|0,14);
+  if(p.volcano){ const vx=W*0.22, vy=H*0.38;
+    for(let i=0;i<H*0.45;i++) rect(p.far,vx-6-i*1.7,vy+i,12+i*3.4,1);
+    rect('#ff7a3a',vx-4,vy,8,2);
+    for(let k=0;k<5;k++){ const rise=(t*2+k*9)%45; circ(k%2?'#5a3a4a':'#6a4a5a',vx+k*2-3+(rise/6|0),vy-4-rise,3+(rise/12|0)); } }
+  for(let x=0;x<W;){ const bw=12+(hash(x)*22|0), bh=H*0.18+hash(x+1)*H*0.32, top=hz-bh;
+    rect(p.bld,x,top,bw,bh);
+    for(let wy=top+4;wy<hz-3;wy+=5) for(let wx=x+2;wx<x+bw-2;wx+=4)
+      if(hash(wx*7+wy*13+(hash(wx+wy)>0.96?t:0))>0.58) rect(p.win,wx,wy,2,2);
+    x+=bw+1; }
+  rect(p.roof,0,hz,W,H-hz); rect(p.edge,0,hz,W,2);
+  const tx=W*0.1|0; rect(p.bld,tx,hz-26,16,14); rect(p.bld,tx-2,hz-28,20,3); rect(p.bld,tx+2,hz-12,2,12); rect(p.bld,tx+12,hz-12,2,12);
+  for(let x=W*0.3|0;x<W*0.95;x++){ const y=(hz-30+Math.sin((x-W*0.3)/(W*0.65)*Math.PI)*10)|0; rect('#1a1030',x,y,1,1);
+    if(x%8===0) rect(['#ffd23f','#ff7a6b','#39e0ff','#f4ecd8'][((x/8|0)+t)%4],x,y+1,2,2); }
+  if(p.snow){ rect('#e8eef8',0,hz-1,W,2); for(let i=0;i<50;i++) rect('#f4f4ff',hash(i)*W,(hash(i*3)*H+t*3*(1+hash(i)))%H,1,1); }
+  dim(); }
+
+function skate(t){ const W=RW,H=RH, g=H*0.72;
+  sky(['#0e2a3a','#145060','#2a8a8a','#f0a060'],0,H*0.5);
+  rect('#2a3a42',0,H*0.3,W,H*0.22);
+  for(let y=H*0.3|0;y<H*0.52;y+=3) for(let x=(y/3%2)*1.5|0;x<W;x+=3) rect('#5a6a72',x,y,1,1);
+  for(let x=0;x<W;x+=30) rect('#3a4a52',x,H*0.28,2,H*0.25);
+  rect('#5a5a6a',0,H*0.52,W,g-H*0.52); rect('#6a6a7a',0,H*0.52,W,2);
+  const tags=['#ff4fb8','#2bb3a3','#ffd23f','#ff7a6b','#b48ae8'];
+  for(let i=0;i<8;i++){ const x=hash(i+40)*W*0.9, y=H*0.56+hash(i+9)*H*0.08, c=tags[i%5];
+    for(let k=0;k<4;k++) rect(c,x+k*5,y+(k%2)*2,4,7); rect('#1a1030',x-1,y+8,22,1); }
+  rect('#3a3a46',0,g,W,H-g); for(let i=0;i<12;i++) rect('#2e2e3a',hash(i)*W,g+hash(i+5)*(H-g),6,1);
+  const R=46; for(let k=0;k<R;k++){ const f=(R-Math.sqrt(R*R-k*k))|0; rect('#7a7a8a',W-k-1,H-f,1,f); rect('#7a7a8a',k,H-f,1,f); }
+  rect('#c8c8dc',0,H-R,3,R); rect('#c8c8dc',W-3,H-R,3,R);
+  const lx=W*0.62|0; rect('#1a1030',lx,H*0.2,2,g-H*0.2); rect('#1a1030',lx-6,H*0.2,8,2);
+  if(t%7) { bx.fillStyle='rgba(255,230,150,0.18)'; bx.beginPath(); bx.moveTo(lx-5,H*0.2+2); bx.lineTo(lx-20,g); bx.lineTo(lx+10,g); bx.fill(); }
+  dim(); }
+
+function western(t){ const W=RW,H=RH, hz=H*0.68|0;
+  sky(['#140c28','#2e1648','#5e2258','#a83a46','#e06a3a','#f0a050'],0,hz);
+  for(let i=0;i<30;i++) if((i+t)%6) rect('#e8e6ff',hash(i+3)*W,hash(i+8)*H*0.25,1,1);
+  circ('#ffd070',W*0.62|0,hz,16);
+  [[0.05,0.18,26],[0.3,0.14,18],[0.72,0.22,30],[0.9,0.1,14]].forEach(([x,w,h])=>{ rect('#3a1a30',W*x,hz-h,W*w,h); rect('#4a2238',W*x+3,hz-h,W*w-6,2); });
+  const trx=((t*3)%(W+60))-60; rect('#1e0e18',trx,hz-6,40,4); rect('#1e0e18',trx+34,hz-10,4,4); rect('#c8c8dc',trx+36-((t%3)*2),hz-15,3,2);
+  rect('#5a2a20',0,hz,W,H-hz); for(let y=hz;y<H;y+=2) for(let x=(y%4?0:1);x<W;x+=4) rect('#4a2018',x,y,1,1);
+  [[0.15,20],[0.45,14],[0.85,24]].forEach(([x,h])=>{ const cx=W*x|0, by=H-10; rect('#1e0e18',cx,by-h,4,h); rect('#1e0e18',cx-5,by-h+6,5,2); rect('#1e0e18',cx-5,by-h+2,2,5); rect('#1e0e18',cx+4,by-h+9,5,2); rect('#1e0e18',cx+7,by-h+4,2,6); });
+  dim(); }
+
+function train(t){ const W=RW,H=RH;
+  rect('#8f97b3',0,0,W,H); rect('#6f7799',0,0,W,8); rect('#5a6380',0,H*0.12,W,2);
+  const wy=H*0.18|0, wh=H*0.34|0, n=Math.max(3,Math.round(W/90)), ww=(W/n-12)|0;
+  for(let i=0;i<n;i++){ const x0=(i*W/n+6)|0;
+    rect('#3a4060',x0-2,wy-2,ww+4,wh+4);
+    for(let x=x0;x<x0+ww;x++){ const gx=x+t*4;
+      rect('#a8d0e8',x,wy,1,wh); rect('#cfe6f0',x,wy,1,wh*0.25);
+      const f=(wh*0.45+Math.sin(gx/23)*6)|0, n2=(wh*0.68+Math.sin((x+t*9)/11)*4)|0;
+      rect('#86ad7f',x,wy+f,1,wh-f); rect('#5c8a5a',x,wy+n2,1,wh-n2);
+      if(((x+t*14)%60)<2) rect('#3a2a1e',x,wy+wh*0.2,1,wh*0.8); }
+    rect('#c8c8dc',x0,wy,ww,1); }
+  rect('#6f7799',0,wy+wh+2,W,3);
+  for(let x=4;x<W;x+=40){ rect('#2b5a8f',x,H*0.62,30,H*0.38); rect('#3a6aa8',x+2,H*0.6,26,8); rect('#86ad7f',x+10,H*0.6+1,10,3); }
+  rect('#3a3a4a',0,H-6,W,6); dim(); }
+
+function home(t){ const W=RW,H=RH;
+  rect('#241a40',0,0,W,H); for(let x=0;x<W;x+=8) rect('#2a2048',x,0,4,H);
+  rect('#ff4fb8',0,3,W,1); rect('rgba(255,79,184,0.18)',0,4,W,6);
+  const x0=W*0.04|0, y0=H*0.14|0, ww=W*0.36|0, wh=H*0.46|0;
+  rect('#4a3a6a',x0-3,y0-3,ww+6,wh+6); rect('#0e1030',x0,y0,ww,wh); circ('#f4ecd8',x0+ww-12,y0+10,4);
+  for(let x=x0;x<x0+ww;){ const bw=6+(hash(x)*10|0), bh=wh*0.3+hash(x+2)*wh*0.5; rect('#1a1438',x,y0+wh-bh,Math.min(bw,x0+ww-x),bh);
+    for(let wy=y0+wh-bh+3;wy<y0+wh;wy+=4) for(let wx=x+1;wx<x+bw-1&&wx<x0+ww-1;wx+=3) if(hash(wx*5+wy*3)>0.6) rect(hash(wx+wy)>0.5?'#39e0ff':'#ff4fb8',wx,wy,1,1);
+    x+=bw+1; }
+  rect('#4a3a6a',x0+ww/2-1,y0,2,wh); rect('#6a5a8a',x0-5,y0+wh+3,ww+10,3);
+  const sx=W*0.66|0, sy=H*0.46|0; rect('#6b4a2e',sx,sy,W*0.3,3);
+  const spines=['#c0506a','#e8c050','#2bb3a3','#b48ae8','#ff8a2a'];
+  for(let i=0;i<7;i++) rect(spines[i%5],sx+4+i*4,sy-12+(i%3),3,12-(i%3));
+  const px=sx+40, py=sy-10; rect('#1a1030',px-1,py-1,14,11); rect('#c8c8dc',px,py,12,10); rect('#a8a8c0',px,py+7,12,3);
+  for(let k=0;k<4;k++) rect(k===t%4?'#ffffff':['#4285f4','#ea4335','#fbbc05','#34a853'][k],px+2+k*2,py+3,1,1);
+  rect('#5c8a5a',sx+62,sy-14,8,10); rect('#3e6a3e',sx+60,sy-18,4,6); rect('#3e6a3e',sx+67,sy-20,4,8); rect('#c87a6a',sx+61,sy-4,10,4);
+  circ('rgba(255,210,120,0.12)',W*0.55|0,H*0.7|0,30);
+  rect('#2a2048',0,H*0.78,W,H); rect('#3a2a5a',W*0.2,H*0.86,W*0.6,H*0.08); rect('#ff4fb8',W*0.2,H*0.86,W*0.6,1);
+  dim(); }
+
+function spotlight(t){ const W=RW,H=RH, fl=H*0.78|0;
+  rect('#0a0612',0,0,W,H);
+  const cw=W*0.16|0;
+  for(let x=0;x<cw;x++){ const c=(x%6<3)?'#8a1a2a':'#6a1020'; rect(c,x,0,1,H); rect(c,W-1-x,0,1,H); }
+  rect('#6a1020',0,0,W,12); for(let x=0;x<W;x+=16) circ('#6a1020',x+8,12,8); rect('#e8c050',0,0,W,2);
+  bx.fillStyle='rgba(255,240,220,0.13)'; bx.beginPath(); bx.moveTo(W*0.46,0); bx.lineTo(W*0.54,0); bx.lineTo(W*0.7,fl); bx.lineTo(W*0.3,fl); bx.fill();
+  rect('#2a1a2a',0,fl,W,H-fl); for(let y=fl;y<H;y+=4) rect('#1e121e',0,y,W,1);
+  for(let y=0;y<10;y++) rect('rgba(255,240,220,0.18)',W*0.3+y*2,fl+y,W*0.4-y*4,1);
+  for(let i=0;i<26;i++){ if((i+t)%3===0) continue; const x=hash(i+70)*W|0, y=hash(i+90)*fl|0, c=['#ff4fb8','#ffd23f','#ffffff','#b48ae8'][i%4];
+    rect(c,x,y,1,1); if((i+t)%3===1){ rect(c,x-1,y,3,1); rect(c,x,y-1,1,3); } }
+  dim(0.2); }
+
+function forest(t){ const W=RW,H=RH;
+  sky(['#3a4a6a','#7a8aa0','#c8c8b0','#f0e0b0','#f8e8c8'],0,H*0.7);
+  circ('#fff4d0',W*0.3|0,H*0.55|0,12);
+  const tree=(x,b,h,c)=>{ for(let i=0;i<h;i++){ const w=(i*0.36|0)*2+1; rect(c,x-(w>>1),b-h+i,w,1);} rect('#2a1a10',x-1,b,3,4); };
+  for(let x=-10;x<W+10;x+=14) tree(x+(hash(x)*6|0),H*0.66,30+hash(x+1)*16|0,'#7a9a88');
+  rect('rgba(255,255,255,0.18)',0,H*0.58,W,8);
+  for(let x=-6;x<W+10;x+=20) tree(x+(hash(x+3)*8|0),H*0.8,40+hash(x+4)*20|0,'#3e6a3e');
+  rect('#2a4a2a',0,H*0.8,W,H*0.2);
+  for(let x=-4;x<W+10;x+=38) tree(x+(hash(x+5)*10|0),H,60+hash(x+6)*20|0,'#1e3a22');
+  const by=H*0.36|0; rect('#5a3a22',W*0.72,by,W*0.3,4); rect('#5a3a22',W*0.82,by-6,2,6);
+  const nx=W*0.84|0; circ('#8a5a34',nx,by-3,8); rect('#6b4422',nx-8,by-3,17,1); rect('#a8743a',nx-6,by-6,13,2);
+  circ('#e8f0f8',nx-3,by-9,2); circ('#dce8f4',nx+3,by-9,2);
+  for(let i=0;i<10;i++){ const x=(hash(i+20)*W+Math.sin((t+i)*0.9)*4)|0, y=((hash(i+30)*H)+t*2)%H; rect(i%2?'#e8a040':'#c8783a',x,y,2,1); }
+  dim(0.24); }
+
+function nursery(t){ const W=RW,H=RH;
+  rect('#2e2a5a',0,0,W,H);
+  for(let y=6;y<H*0.75;y+=14) for(let x=(y/14%2)*8;x<W;x+=16){ rect('#46428a',x+1,y,1,3); rect('#46428a',x,y+1,3,1); }
+  const x0=W*0.06|0, y0=H*0.14|0, ww=W*0.28|0, wh=H*0.36|0;
+  rect('#e8e0d0',x0-3,y0-3,ww+6,wh+6); rect('#141c40',x0,y0,ww,wh); circ('#f4ecd8',x0+ww*0.7|0,y0+12,6); circ('#141c40',x0+ww*0.7+3|0,y0+10,5);
+  for(let k=0;k<2;k++){ const cx=x0+((t*1.5+k*40)%(ww+20))-10, cy=y0+wh*(0.5+k*0.25); for(const [dx,dy,r] of [[0,0,4],[5,-2,5],[10,0,4]]) if(cx+dx>x0+4&&cx+dx<x0+ww-4) circ('#5a6a9a',cx+dx|0,cy+dy|0,r); }
+  rect('#e8e0d0',x0+ww/2-1,y0,2,wh); rect('#ffb8d0',x0-6,y0-6,8,wh+12); rect('#ffb8d0',x0+ww-2,y0-6,8,wh+12);
+  const mx=W*0.8|0, sw=Math.round(Math.sin(t*0.7)*3); rect('#c8c8dc',mx,0,1,18); rect('#c8c8dc',mx-16,18,33,1);
+  [[-16,'#ffd23f'],[0,'#a8c8e8'],[16,'#ffb8d0']].forEach(([dx,c],k)=>{ const x=mx+dx+(k%2?-sw:sw); rect('#c8c8dc',mx+dx,18,1,8+k*3); rect(c,x-2,26+k*3,5,1); rect(c,x,24+k*3,1,5); rect(c,x-1,25+k*3,3,3); });
+  circ('rgba(255,210,140,0.16)',W*0.52|0,H*0.62|0,22); circ('#ffd070',W*0.52|0,H*0.62|0,2);
+  rect('#4a3a6a',0,H*0.74,W,H); rect('#6a5a9a',W*0.3,H*0.84,W*0.4,H*0.1);
+  [['#ff7a6b',0.08],['#4a90d8',0.13],['#ffd23f',0.105]].forEach(([c,x],i)=>{ const bx0=W*x|0, by0=(H*0.78|0)-(i===2?9:0); rect('#1a1030',bx0-1,by0-1,10,10); rect(c,bx0,by0,8,8); rect('#ffffff',bx0+3,by0+2,2,4); });
+  const cr=W*0.6|0; rect('#e8e0d0',cr,H*0.66,W*0.36,3); for(let x=cr;x<cr+W*0.36;x+=5) rect('#e8e0d0',x,H*0.66,2,H*0.2); rect('#e8e0d0',cr,H*0.86,W*0.36,3);
+  dim(0.24); }
+
+const SCENES = { room:drawRoom, ember:t=>skyline(SKY.ember,t), dawn:t=>skyline(SKY.dawn,t), skate, western, train, home, spotlight, forest, nursery };
+const SKY = {
+  ember:{sky:['#1e0c2a','#3e1236','#6e1f3a','#a8402a','#e0703a'],sun:'#ffb347',far:'#2a1428',bld:'#160a1e',win:'#ffb347',roof:'#241430',edge:'#3a2040',volcano:true},
+  dawn:{sky:['#141c40','#2a3a6a','#5a5a8a','#a88ab0','#f0b8a0'],sun:'#ffe0c0',far:'#1e2240',bld:'#161a32',win:'#f4ecd8',roof:'#20243e',edge:'#e8eef8',snow:true}
+};
+
+/* Nova's original starfield, at full resolution, tinted with the student's accent colour */
+let stars=[];
+function drawStars(){ bx.fillStyle='#0b0820'; bx.fillRect(0,0,bg.width,bg.height);
+  const ac=getComputedStyle(document.documentElement).getPropertyValue('--accent');
+  stars.forEach(s=>{ if(!reduce){ s.x-=s.z*.6; if(s.x<0){ s.x=bg.width; s.y=Math.random()*bg.height; } }
+    bx.fillStyle=s.z>2?ac:'#6f7699'; bx.fillRect(Math.round(s.x),Math.round(s.y),2,2); }); }
+
+function sceneNow(){ const id=location.hash.replace('#/',''); return byId[id] ? (SCENE[id]||'room') : 'room'; }
+let curScene=null, lastDraw=0;
+function setupScene(sc){ curScene=sc; lastDraw=0;
+  if(sc==='stars'){ bg.width=innerWidth; bg.height=innerHeight; bg.style.imageRendering='auto';
+    stars=Array.from({length:140},()=>({x:Math.random()*bg.width,y:Math.random()*bg.height,z:Math.random()*2+.5})); }
+  else { const S=innerWidth<700?3:4; RW=Math.ceil(innerWidth/S); RH=Math.ceil(innerHeight/S); bg.width=RW; bg.height=RH; bg.style.imageRendering='pixelated'; } }
+addEventListener('resize', ()=>{ curScene=null; });
+(function frame(now){
+  const sc=sceneNow(); if(sc!==curScene) setupScene(sc);
+  if(sc==='stars'){ if(!reduce || !lastDraw){ drawStars(); lastDraw=now||1; } }
+  else if(!lastDraw || (!reduce && now-lastDraw>600)){ lastDraw=now||1; SCENES[sc](Math.floor((now||0)/600)); }
+  requestAnimationFrame(frame);
+})(0);
+
+/* wooden risers for the orchestra stage, matched to the seat arcs in LAYOUT */
+(function risers(){
+  const W=200, H=125, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+  const cx=100, cy=0.88*H, kx=W*1.08/100, ky=H*1.25/100;   // same maths as build_preview.layout()
+  const tiers=[[13,'#9a6e44'],[25,'#8a6240'],[37,'#7a5636'],[49,'#6b4a2e']];
+  for(let py=0;py<H;py++) for(let px=0;px<W;px++){
+    const r=Math.hypot((px-cx)/kx,(py-cy)/ky); let col=null;
+    if(py>cy) col = r<52 ? '#9a6e44' : null;
+    else for(const [b,cl] of tiers) if(r<b+3){ col=cl; break; }
+    if(!col) continue;
+    for(const [b] of tiers){ if(py<=cy && b<49 && r>=b+3 && r<b+4.4) col='#3a2618'; if(py<=cy && b<49 && r>=b+4.4 && r<b+5.6) col='#c8955a'; }
+    if(col!=='#c8955a' && col!=='#3a2618' && py%4===0) col = col==='#9a6e44'?'#8a6240':'#5e3e24';
+    x.fillStyle=col; x.fillRect(px,py,1,1);
+  }
+  x.fillStyle='#3a2618'; x.fillRect(0,H-3,W,3);
+  stage.style.backgroundImage=`url(${c.toDataURL()})`;
+})();
+</script>
+</body></html>
